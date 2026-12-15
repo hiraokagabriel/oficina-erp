@@ -1,0 +1,141 @@
+import type { WorkshopSettings } from '../types';
+import { escapeHtml } from './html';
+import { normalizeLogoText } from './logo';
+import { printHtml } from './documentOutput';
+
+// Modelos em branco para imprimir (aba Impressos). Nada aqui lê ou grava dados da oficina: só nome e logo.
+// Uma folha A4 é uma grade CSS de `1fr` por linha e coluna, então as fichas dividem a área útil sem vão e
+// o conteúdo de cada uma (linhas pautadas com `flex`) estica até a borda dela. Preto e branco, sem fundo.
+
+export const SINTETICA_COUNTS = [1, 2, 3] as const;
+export type SinteticaCount = typeof SINTETICA_COUNTS[number];
+
+export const CADASTRO_PER_SHEET = 8;
+
+/** Folha A4 e margem de segurança (impressoras comuns não imprimem nos ~5 mm da borda). */
+export const PAGE_MM = { width: 210, height: 297, margin: 5 } as const;
+
+/** A folha renderizada fica 0,5 mm abaixo dos 297 mm: arredondar para cima geraria uma segunda página em branco. */
+const SHEET_HEIGHT_MM = PAGE_MM.height - 0.5;
+
+export type TemplateShop = Pick<WorkshopSettings, 'name' | 'logoText'>;
+
+export interface TemplateDoc {
+  html: string;
+  title: string;
+  /** Quantas fichas cabem na folha. */
+  slots: number;
+}
+
+const FONT = "'Inter', Arial, sans-serif";
+
+const BASE_CSS = `
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: ${FONT}; color: #000; font-size: 9pt; }
+  .sheet { width: ${PAGE_MM.width}mm; height: ${SHEET_HEIGHT_MM}mm; padding: ${PAGE_MM.margin}mm; display: grid; overflow: hidden; }
+  .slot { border: 0.4pt dashed #000; padding: 3mm; display: flex; flex-direction: column; gap: 1.6mm; overflow: hidden; position: relative; min-width: 0; min-height: 0; }
+  .hd { display: flex; align-items: center; gap: 2.5mm; flex: none; }
+  .logo { width: 8mm; height: 8mm; border: 0.9pt solid #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8pt; font-weight: 800; flex: none; }
+  .shop { font-size: 10pt; font-weight: 700; line-height: 1.1; }
+  .ttl { margin-left: auto; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .row { display: flex; gap: 2.5mm; flex: none; }
+  .fld { flex: 1; min-width: 0; border-bottom: 0.6pt solid #000; min-height: 8mm; display: flex; flex-direction: column; }
+  .fld.w2 { flex: 2; }
+  .fld.grow { flex: 1 1 0; min-height: 0; }
+  .lbl { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+  .blk { display: flex; flex-direction: column; min-height: 0; }
+  .blk .lbl { padding-bottom: 0.6mm; }
+  .ln { flex: 1; min-height: 0; border-bottom: 0.5pt solid #000; }
+  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
+  .cad { padding-top: 11mm; }
+`;
+
+const header = (shop: TemplateShop, title?: string): string => `
+  <div class="hd">
+    <div class="logo">${escapeHtml(normalizeLogoText(shop.logoText))}</div>
+    <span class="shop">${escapeHtml(shop.name || 'OFICINA')}</span>
+    ${title ? `<span class="ttl">${title}</span>` : ''}
+  </div>`;
+
+const field = (label: string, cls = ''): string =>
+  `<div class="fld${cls ? ` ${cls}` : ''}"><span class="lbl">${label}</span></div>`;
+
+const ruled = (label: string, lines: number): string =>
+  `<div class="blk" style="flex: ${lines} 1 0"><span class="lbl">${label}</span>${'<div class="ln"></div>'.repeat(lines)}</div>`;
+
+/** Monta a folha A4: `slotHtml` repetido `cols * rows` vezes numa grade de `1fr`. */
+function buildSheet(opts: { title: string; cols: number; rows: number; slotHtml: string }): TemplateDoc {
+  const { title, cols, rows, slotHtml } = opts;
+  const slots = cols * rows;
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(title)}</title>
+<style>${BASE_CSS}
+  .sheet { grid-template-columns: repeat(${cols}, 1fr); grid-template-rows: repeat(${rows}, 1fr); }
+</style>
+</head>
+<body>
+<div class="sheet">
+${slotHtml.repeat(slots)}</div>
+</body>
+</html>`;
+  return { html, title, slots };
+}
+
+/** Linhas pautadas por bloco (serviço, peças, observações): mais fichas por folha, menos linhas em cada. */
+const SINTETICA_LINES: Record<SinteticaCount, { svc: number; parts: number; obs: number }> = {
+  1: { svc: 12, parts: 6, obs: 4 },
+  2: { svc: 6, parts: 3, obs: 2 },
+  3: { svc: 4, parts: 2, obs: 1 },
+};
+
+/** Ficha sintética: o mecânico preenche à mão e entrega ao dono. Fichas empilhadas, sempre uma coluna. */
+export function buildSinteticaSheet(shop: TemplateShop, perSheet: SinteticaCount): TemplateDoc {
+  const n = SINTETICA_LINES[perSheet];
+  const slotHtml = `<div class="slot">${header(shop, 'Ficha de serviço')}
+  <div class="row">${field('Data')}${field('OS nº')}${field('Placa')}${field('Km')}</div>
+  <div class="row">${field('Veículo', 'w2')}</div>
+  ${ruled('Serviço feito', n.svc)}
+  ${ruled('Peças usadas', n.parts)}
+  ${ruled('Observações', n.obs)}
+  <div class="ft">${field('Mecânico')}</div>
+</div>
+`;
+  return buildSheet({
+    title: `Ficha sintética (${perSheet} por folha)`,
+    cols: 1,
+    rows: perSheet,
+    slotHtml,
+  });
+}
+
+/** Ficha de cadastro: 8 por folha, com furo para prender em arame e sair com um puxão. */
+export function buildCadastroSheet(shop: TemplateShop): TemplateDoc {
+  const slotHtml = `<div class="slot cad"><div class="hole"></div>${header(shop)}
+  ${field('Nome e sobrenome', 'grow')}
+  ${field('Veículo', 'grow')}
+  <div class="row grow" style="flex: 1 1 0; min-height: 0">${field('Placa', 'grow')}${field('Cor', 'grow')}${field('Ano', 'grow')}</div>
+</div>
+`;
+  return buildSheet({
+    title: `Fichas de cadastro (${CADASTRO_PER_SHEET} por folha)`,
+    cols: 2,
+    rows: 4,
+    slotHtml,
+  });
+}
+
+export function printSintetica(shop: TemplateShop, perSheet: SinteticaCount): void {
+  const doc = buildSinteticaSheet(shop, perSheet);
+  printHtml(doc.html, doc.title);
+}
+
+export function printCadastro(shop: TemplateShop): void {
+  const doc = buildCadastroSheet(shop);
+  printHtml(doc.html, doc.title);
+}

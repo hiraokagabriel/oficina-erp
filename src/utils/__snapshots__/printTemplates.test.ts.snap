@@ -1,0 +1,315 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`folha cadastro > snapshot do documento 1`] = `
+"<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fichas de cadastro (8 por folha)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; color: #000; font-size: 9pt; }
+  .sheet { width: 210mm; height: 296.5mm; padding: 5mm; display: grid; overflow: hidden; }
+  .slot { border: 0.4pt dashed #000; padding: 3mm; display: flex; flex-direction: column; gap: 1.6mm; overflow: hidden; position: relative; min-width: 0; min-height: 0; }
+  .hd { display: flex; align-items: center; gap: 2.5mm; flex: none; }
+  .logo { width: 8mm; height: 8mm; border: 0.9pt solid #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8pt; font-weight: 800; flex: none; }
+  .shop { font-size: 10pt; font-weight: 700; line-height: 1.1; }
+  .ttl { margin-left: auto; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .row { display: flex; gap: 2.5mm; flex: none; }
+  .fld { flex: 1; min-width: 0; border-bottom: 0.6pt solid #000; min-height: 8mm; display: flex; flex-direction: column; }
+  .fld.w2 { flex: 2; }
+  .fld.grow { flex: 1 1 0; min-height: 0; }
+  .lbl { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+  .blk { display: flex; flex-direction: column; min-height: 0; }
+  .blk .lbl { padding-bottom: 0.6mm; }
+  .ln { flex: 1; min-height: 0; border-bottom: 0.5pt solid #000; }
+  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
+  .cad { padding-top: 11mm; }
+
+  .sheet { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+<div class="slot cad"><div class="hole"></div>
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    
+  </div>
+  <div class="fld grow"><span class="lbl">Nome e sobrenome</span></div>
+  <div class="fld grow"><span class="lbl">Veículo</span></div>
+  <div class="row grow" style="flex: 1 1 0; min-height: 0"><div class="fld grow"><span class="lbl">Placa</span></div><div class="fld grow"><span class="lbl">Cor</span></div><div class="fld grow"><span class="lbl">Ano</span></div></div>
+</div>
+</div>
+</body>
+</html>"
+`;
+
+exports[`folha sintética 1 > snapshot do documento 1`] = `
+"<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ficha sintética (1 por folha)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; color: #000; font-size: 9pt; }
+  .sheet { width: 210mm; height: 296.5mm; padding: 5mm; display: grid; overflow: hidden; }
+  .slot { border: 0.4pt dashed #000; padding: 3mm; display: flex; flex-direction: column; gap: 1.6mm; overflow: hidden; position: relative; min-width: 0; min-height: 0; }
+  .hd { display: flex; align-items: center; gap: 2.5mm; flex: none; }
+  .logo { width: 8mm; height: 8mm; border: 0.9pt solid #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8pt; font-weight: 800; flex: none; }
+  .shop { font-size: 10pt; font-weight: 700; line-height: 1.1; }
+  .ttl { margin-left: auto; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .row { display: flex; gap: 2.5mm; flex: none; }
+  .fld { flex: 1; min-width: 0; border-bottom: 0.6pt solid #000; min-height: 8mm; display: flex; flex-direction: column; }
+  .fld.w2 { flex: 2; }
+  .fld.grow { flex: 1 1 0; min-height: 0; }
+  .lbl { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+  .blk { display: flex; flex-direction: column; min-height: 0; }
+  .blk .lbl { padding-bottom: 0.6mm; }
+  .ln { flex: 1; min-height: 0; border-bottom: 0.5pt solid #000; }
+  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
+  .cad { padding-top: 11mm; }
+
+  .sheet { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(1, 1fr); }
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="slot">
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    <span class="ttl">Ficha de serviço</span>
+  </div>
+  <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
+  <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
+  <div class="blk" style="flex: 12 1 0"><span class="lbl">Serviço feito</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 6 1 0"><span class="lbl">Peças usadas</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 4 1 0"><span class="lbl">Observações</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+</div>
+</div>
+</body>
+</html>"
+`;
+
+exports[`folha sintética 2 > snapshot do documento 1`] = `
+"<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ficha sintética (2 por folha)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; color: #000; font-size: 9pt; }
+  .sheet { width: 210mm; height: 296.5mm; padding: 5mm; display: grid; overflow: hidden; }
+  .slot { border: 0.4pt dashed #000; padding: 3mm; display: flex; flex-direction: column; gap: 1.6mm; overflow: hidden; position: relative; min-width: 0; min-height: 0; }
+  .hd { display: flex; align-items: center; gap: 2.5mm; flex: none; }
+  .logo { width: 8mm; height: 8mm; border: 0.9pt solid #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8pt; font-weight: 800; flex: none; }
+  .shop { font-size: 10pt; font-weight: 700; line-height: 1.1; }
+  .ttl { margin-left: auto; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .row { display: flex; gap: 2.5mm; flex: none; }
+  .fld { flex: 1; min-width: 0; border-bottom: 0.6pt solid #000; min-height: 8mm; display: flex; flex-direction: column; }
+  .fld.w2 { flex: 2; }
+  .fld.grow { flex: 1 1 0; min-height: 0; }
+  .lbl { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+  .blk { display: flex; flex-direction: column; min-height: 0; }
+  .blk .lbl { padding-bottom: 0.6mm; }
+  .ln { flex: 1; min-height: 0; border-bottom: 0.5pt solid #000; }
+  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
+  .cad { padding-top: 11mm; }
+
+  .sheet { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(2, 1fr); }
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="slot">
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    <span class="ttl">Ficha de serviço</span>
+  </div>
+  <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
+  <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
+  <div class="blk" style="flex: 6 1 0"><span class="lbl">Serviço feito</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 3 1 0"><span class="lbl">Peças usadas</span><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 2 1 0"><span class="lbl">Observações</span><div class="ln"></div><div class="ln"></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+</div>
+<div class="slot">
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    <span class="ttl">Ficha de serviço</span>
+  </div>
+  <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
+  <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
+  <div class="blk" style="flex: 6 1 0"><span class="lbl">Serviço feito</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 3 1 0"><span class="lbl">Peças usadas</span><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 2 1 0"><span class="lbl">Observações</span><div class="ln"></div><div class="ln"></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+</div>
+</div>
+</body>
+</html>"
+`;
+
+exports[`folha sintética 3 > snapshot do documento 1`] = `
+"<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ficha sintética (3 por folha)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', Arial, sans-serif; color: #000; font-size: 9pt; }
+  .sheet { width: 210mm; height: 296.5mm; padding: 5mm; display: grid; overflow: hidden; }
+  .slot { border: 0.4pt dashed #000; padding: 3mm; display: flex; flex-direction: column; gap: 1.6mm; overflow: hidden; position: relative; min-width: 0; min-height: 0; }
+  .hd { display: flex; align-items: center; gap: 2.5mm; flex: none; }
+  .logo { width: 8mm; height: 8mm; border: 0.9pt solid #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8pt; font-weight: 800; flex: none; }
+  .shop { font-size: 10pt; font-weight: 700; line-height: 1.1; }
+  .ttl { margin-left: auto; font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .row { display: flex; gap: 2.5mm; flex: none; }
+  .fld { flex: 1; min-width: 0; border-bottom: 0.6pt solid #000; min-height: 8mm; display: flex; flex-direction: column; }
+  .fld.w2 { flex: 2; }
+  .fld.grow { flex: 1 1 0; min-height: 0; }
+  .lbl { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+  .blk { display: flex; flex-direction: column; min-height: 0; }
+  .blk .lbl { padding-bottom: 0.6mm; }
+  .ln { flex: 1; min-height: 0; border-bottom: 0.5pt solid #000; }
+  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
+  .cad { padding-top: 11mm; }
+
+  .sheet { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(3, 1fr); }
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="slot">
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    <span class="ttl">Ficha de serviço</span>
+  </div>
+  <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
+  <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
+  <div class="blk" style="flex: 4 1 0"><span class="lbl">Serviço feito</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 2 1 0"><span class="lbl">Peças usadas</span><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 1 1 0"><span class="lbl">Observações</span><div class="ln"></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+</div>
+<div class="slot">
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    <span class="ttl">Ficha de serviço</span>
+  </div>
+  <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
+  <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
+  <div class="blk" style="flex: 4 1 0"><span class="lbl">Serviço feito</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 2 1 0"><span class="lbl">Peças usadas</span><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 1 1 0"><span class="lbl">Observações</span><div class="ln"></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+</div>
+<div class="slot">
+  <div class="hd">
+    <div class="logo">OT</div>
+    <span class="shop">Oficina Teste</span>
+    <span class="ttl">Ficha de serviço</span>
+  </div>
+  <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
+  <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
+  <div class="blk" style="flex: 4 1 0"><span class="lbl">Serviço feito</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 2 1 0"><span class="lbl">Peças usadas</span><div class="ln"></div><div class="ln"></div></div>
+  <div class="blk" style="flex: 1 1 0"><span class="lbl">Observações</span><div class="ln"></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+</div>
+</div>
+</body>
+</html>"
+`;

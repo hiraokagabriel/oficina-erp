@@ -5,7 +5,7 @@ import { useAccess } from '../hooks/useAccess';
 import { useDatabase } from '../context/DatabaseContext';
 import { canSeeTab } from '../services/accessView';
 
-type TabId = 'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'CONFIG';
+type TabId = 'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'IMPRESSOS' | 'CONFIG';
 
 interface SidebarProps {
   activeTab: string;
@@ -25,6 +25,7 @@ const NAV_ITEMS: { id: TabId; label: string; icon: IconName }[] = [
   { id: 'CLIENTES',   label: 'Clientes',       icon: 'clientes' },
   { id: 'FINANCEIRO', label: 'Financeiro',     icon: 'financeiro' },
   { id: 'PECAS',      label: 'Peças a comprar', icon: 'pecas' },
+  { id: 'IMPRESSOS',  label: 'Impressos',      icon: 'imprimir' },
   { id: 'CONFIG',     label: 'Configurações',  icon: 'config' },
 ];
 

@@ -20,6 +20,7 @@ const RECEPCAO: Action[] = [
   'finance.view', 'ledger.create', 'ledger.edit', 'ledger.togglePayment',
   'clients.edit', 'clients.delete', 'appointments.delete',
   'catalog.seePrices', 'catalog.create', 'catalog.edit', 'technicians.create', 'technicians.edit',
+  'templates.print',
 ];
 
 const expected = (role: Role): Set<Action> =>

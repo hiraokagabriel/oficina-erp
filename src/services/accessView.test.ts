@@ -23,6 +23,15 @@ describe('buildAccess', () => {
   });
 });
 
+describe('aba Impressos', () => {
+  it('Dono, Recepção e modo arquivo veem; Mecânico não', () => {
+    expect(canSeeTab(buildAccess('dono'), 'IMPRESSOS')).toBe(true);
+    expect(canSeeTab(buildAccess('recepcao'), 'IMPRESSOS')).toBe(true);
+    expect(canSeeTab(buildAccess(undefined), 'IMPRESSOS')).toBe(true);
+    expect(canSeeTab(buildAccess('mecanico'), 'IMPRESSOS')).toBe(false);
+  });
+});
+
 describe('abas', () => {
   it('Financeiro some para mecânico; Config só do dono', () => {
     expect(canSeeTab(buildAccess('mecanico'), 'FINANCEIRO')).toBe(false);

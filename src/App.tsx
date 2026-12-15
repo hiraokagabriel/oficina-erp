@@ -133,7 +133,7 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
   // Tema por computador: começa do que está gravado (o index.html já aplicou o atributo antes do primeiro desenho).
   // (hook compartilhado com o menu da pessoa da barra do topo do modo nuvem; mesmo armazenamento de antes)
   const [currentTheme, setCurrentTheme] = useTheme();
-  const [activeTab, setActiveTab] = useState<'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'CONFIG'>(() => safeTab(access, readHomeTab()));
+  const [activeTab, setActiveTab] = useState<'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'IMPRESSOS' | 'CONFIG'>(() => safeTab(access, readHomeTab()));
   // Celular (só nuvem, < 800 px): sem menu lateral; barra de baixo vinda do boot. Ao entrar no celular, tela fora do campo volta para Oficina.
   const phone = usePhoneLayout(!!cloud && !!phoneShell);
   useEffect(() => { if (phone) setActiveTab(t => (isPhoneTab(t) ? t : initialPhoneTab())); }, [phone]);

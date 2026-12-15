@@ -22,11 +22,12 @@ export function buildAccess(role: Role | undefined): AccessView {
   return { role, restricted: true, can: (action) => can(role, action), os: accessFor(role) };
 }
 
-export type NavId = 'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'CONFIG';
+export type NavId = 'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'IMPRESSOS' | 'CONFIG';
 
 export function canSeeTab(access: AccessView, tab: NavId): boolean {
   switch (tab) {
     case 'FINANCEIRO': return access.can('finance.view');
+    case 'IMPRESSOS': return access.can('templates.print');
     case 'CONFIG': return access.can('settings.edit');
     default: return true;
   }

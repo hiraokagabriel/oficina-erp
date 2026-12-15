@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # tsc, tsc -p tsconfig.node.json e vite build (verificação mínima do projeto)
+      - run: npm run build
+
+      # Os testes de desempenho (vehicleSearch, vehicleCatalog) oscilam sob carga: 2 retentativas.
+      - run: npx vitest run --retry=2
+
+      # Testes de datas devem passar em qualquer fuso.
+      - run: npx vitest run --retry=2 src/utils/dates.test.ts
+        env:
+          TZ: UTC

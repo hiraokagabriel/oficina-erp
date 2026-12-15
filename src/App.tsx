@@ -38,6 +38,7 @@ const AgendaPage = lazy(() => import('./pages/AgendaPage').then(m => ({ default:
 const CRMPage = lazy(() => import('./pages/CRMPage').then(m => ({ default: m.CRMPage })));
 const ProcessPage = lazy(() => import('./pages/ProcessPage').then(m => ({ default: m.ProcessPage })));
 const PartsPage = lazy(() => import('./pages/PartsPage').then(m => ({ default: m.PartsPage })));
+const PrintTemplatesPage = lazy(() => import('./pages/PrintTemplatesPage').then(m => ({ default: m.PrintTemplatesPage })));
 const ConfigPage = lazy(() => import('./pages/ConfigPage').then(m => ({ default: m.ConfigPage })));
 const OSModal = lazy(() => import('./modals/OSModal').then(m => ({ default: m.OSModal })));
 const EntryModal = lazy(() => import('./modals/EntryModal').then(m => ({ default: m.EntryModal })));
@@ -133,7 +134,7 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
   // Tema por computador: começa do que está gravado (o index.html já aplicou o atributo antes do primeiro desenho).
   // (hook compartilhado com o menu da pessoa da barra do topo do modo nuvem; mesmo armazenamento de antes)
   const [currentTheme, setCurrentTheme] = useTheme();
-  const [activeTab, setActiveTab] = useState<'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'CONFIG'>(() => safeTab(access, readHomeTab()));
+  const [activeTab, setActiveTab] = useState<'HOJE' | 'FINANCEIRO' | 'OFICINA' | 'AGENDA' | 'PROCESSOS' | 'CLIENTES' | 'PECAS' | 'IMPRESSOS' | 'CONFIG'>(() => safeTab(access, readHomeTab()));
   // Celular (só nuvem, < 800 px): sem menu lateral; barra de baixo vinda do boot. Ao entrar no celular, tela fora do campo volta para Oficina.
   const phone = usePhoneLayout(!!cloud && !!phoneShell);
   useEffect(() => { if (phone) setActiveTab(t => (isPhoneTab(t) ? t : initialPhoneTab())); }, [phone]);
@@ -1232,6 +1233,10 @@ Abrir OS?`)) {
                 settings={settings}
                 isLoading={isLoading}
               />
+            )}
+
+            {activeTab === 'IMPRESSOS' && canSeeTab(access, 'IMPRESSOS') && (
+              <PrintTemplatesPage settings={settings} />
             )}
 
             {activeTab === 'CONFIG' && canSeeTab(access, 'CONFIG') && (

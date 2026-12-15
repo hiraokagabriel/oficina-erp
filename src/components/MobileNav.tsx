@@ -20,7 +20,7 @@ interface MobileNavProps { activeTab: NavId; setActiveTab: (tab: NavId) => void 
 const TAB_ICON: Record<PhoneTab, IconName> = { OFICINA: 'oficina', AGENDA: 'agenda', CLIENTES: 'clientes' };
 const MORE_ICON: Record<NavId, IconName> = {
   HOJE: 'bandeira', OFICINA: 'oficina', AGENDA: 'agenda', PROCESSOS: 'processos', CLIENTES: 'clientes',
-  FINANCEIRO: 'financeiro', PECAS: 'pecas', CONFIG: 'config',
+  FINANCEIRO: 'financeiro', PECAS: 'pecas', IMPRESSOS: 'imprimir', CONFIG: 'config',
 };
 
 const MoreSheet: React.FC<{ onClose: () => void; onPick: (tab: NavId) => void; onSignOut: () => void }> = ({ onClose, onPick, onSignOut }) => {

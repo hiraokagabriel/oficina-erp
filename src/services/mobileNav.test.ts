@@ -18,11 +18,11 @@ describe('mobileNav', () => {
   });
 
   it('Dono vê todos os itens de Mais, na ordem da UX', () => {
-    expect(ids('dono')).toEqual(['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS', 'CONFIG']);
+    expect(ids('dono')).toEqual(['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS', 'IMPRESSOS', 'CONFIG']);
   });
 
   it('Recepção vê Financeiro mas não Configurações', () => {
-    expect(ids('recepcao')).toEqual(['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS']);
+    expect(ids('recepcao')).toEqual(['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS', 'IMPRESSOS']);
   });
 
   it('Mecânico não vê Financeiro nem Configurações', () => {
@@ -30,7 +30,7 @@ describe('mobileNav', () => {
   });
 
   it('modo arquivo (sem papel) libera tudo', () => {
-    expect(ids(undefined)).toEqual(['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS', 'CONFIG']);
+    expect(ids(undefined)).toEqual(['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS', 'IMPRESSOS', 'CONFIG']);
   });
 
   it.each(ROLES)('todo item de Mais (%s) leva a etiqueta "No computador" e nenhum repete a barra', (role) => {
@@ -44,7 +44,7 @@ describe('mobileNav', () => {
 
   it('rótulos dos itens', () => {
     const labels = moreSheetItems(buildAccess('dono')).map(i => i.label);
-    expect(labels).toEqual(['Hoje', 'Processos', 'Financeiro', 'Peças a comprar', 'Configurações']);
+    expect(labels).toEqual(['Hoje', 'Processos', 'Financeiro', 'Peças a comprar', 'Impressos', 'Configurações']);
   });
 
   it('texto de "Disponível no computador"', () => {
@@ -53,5 +53,6 @@ describe('mobileNav', () => {
     expect(t.text).toBe('A tela Financeiro precisa de uma tela maior. Abra o OficinaPro no computador da oficina ou num tablet deitado.');
     expect(t.back).toBe('Voltar para a Oficina');
     expect(desktopOnlyText('PECAS').text).toContain('Peças a comprar');
+    expect(desktopOnlyText('IMPRESSOS').text).toContain('Impressos');
   });
 });

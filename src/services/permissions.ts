@@ -28,6 +28,8 @@ export const ACTIONS = [
   'technicians.view', 'technicians.create', 'technicians.edit', 'technicians.delete',
   // Administração
   'settings.view', 'settings.edit', 'users.manage', 'audit.view', 'data.export',
+  // Impressos (modelos em branco; nada é gravado)
+  'templates.print',
 ] as const;
 
 export type Action = typeof ACTIONS[number];
@@ -82,6 +84,7 @@ const ALLOWED: Record<Action, readonly Role[]> = {
   'users.manage': DONO,
   'audit.view': DONO,
   'data.export': DONO,
+  'templates.print': GESTAO,            // modelos em branco para imprimir: Mecânico não imprime
 };
 
 export function can(role: Role, action: Action): boolean {

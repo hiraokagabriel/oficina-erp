@@ -15,15 +15,15 @@ export const PHONE_TAB_LABEL: Record<PhoneTab, string> = { OFICINA: 'Oficina', A
 
 const SCREEN_LABEL: Record<NavId, string> = {
   HOJE: 'Hoje', OFICINA: 'Oficina', AGENDA: 'Agenda', PROCESSOS: 'Processos', CLIENTES: 'Clientes',
-  FINANCEIRO: 'Financeiro', PECAS: 'Peças a comprar', CONFIG: 'Configurações',
+  FINANCEIRO: 'Financeiro', PECAS: 'Peças a comprar', IMPRESSOS: 'Impressos', CONFIG: 'Configurações',
 };
 
 export interface MoreItem { id: NavId; label: string; /** Etiqueta "No computador" (tela fora do celular). */ badge: string }
 
 export const DESKTOP_BADGE = 'No computador';
 
-// Ordem da seção 8.1: Hoje, Processos, Financeiro, Peças a comprar, Configurações.
-const MORE_ORDER: readonly NavId[] = ['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS', 'CONFIG'];
+// Ordem da seção 8.1: Hoje, Processos, Financeiro, Peças a comprar, Impressos, Configurações.
+const MORE_ORDER: readonly NavId[] = ['HOJE', 'PROCESSOS', 'FINANCEIRO', 'PECAS', 'IMPRESSOS', 'CONFIG'];
 
 /** Itens da folha "Mais" que o papel enxerga (Financeiro por `finance.view`, Configurações só o Dono). */
 export function moreSheetItems(access: AccessView): MoreItem[] {

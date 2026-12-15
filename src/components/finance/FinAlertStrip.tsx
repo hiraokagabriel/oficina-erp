@@ -21,6 +21,11 @@ const goTo = (id: string) => {
   if (!el) return;
   el.scrollIntoView({ block: 'start' });
   el.focus();
+  // A caixa quase sempre já está na tela e o foco por clique não mostra anel: sem isto o botão parece morto.
+  const box = el.closest('.fin-box');
+  if (!box) return;
+  box.classList.add('fin-box--found');
+  window.setTimeout(() => box.classList.remove('fin-box--found'), 1800);
 };
 
 export const FinAlertStrip: React.FC<Props> = ({ messages, actions }) => {

@@ -32,6 +32,7 @@
 .fin-box__title {
   margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--text);
 }
+.fin-box--found { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .fin-box__title:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .fin-box__total {
   font-size: var(--fs-xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; color: var(--text);

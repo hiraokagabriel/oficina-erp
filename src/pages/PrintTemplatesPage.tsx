@@ -41,7 +41,7 @@ const Preview: React.FC<{ html: string; label: string; onZoom: () => void }> = (
     onClick={onZoom}
     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onZoom(); } }}
   >
-    <iframe className="tpl-frame" srcDoc={html} title={label} sandbox="" tabIndex={-1} />
+    <iframe className="tpl-frame" srcDoc={html} title={label} sandbox="" scrolling="no" tabIndex={-1} />
     <span className="tpl-paper__hint" aria-hidden="true"><Icon name="olho" size={16} /> Ampliar</span>
   </div>
 );

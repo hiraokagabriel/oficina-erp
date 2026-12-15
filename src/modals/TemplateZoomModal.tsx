@@ -16,6 +16,8 @@ const PX_PER_MM = 96 / 25.4;
 /** A folha inteira é renderizada com 0,5 mm a menos que o A4 (ver printTemplates.ts). */
 const SHEET_PX = { width: PAGE_MM.width * PX_PER_MM, height: (PAGE_MM.height - 0.5) * PX_PER_MM };
 const MAX_SCALE = 3;
+/** Respiro do palco (px); o CSS usa o mesmo valor. A área útil é o palco menos o respiro dos dois lados. */
+const STAGE_PAD = 12;
 
 /** Conferência do que vai sair na impressora: uma ficha em tamanho grande ou a folha inteira. Só leitura. */
 export const TemplateZoomModal: React.FC<Props> = ({ title, doc, onClose }) => {
@@ -39,8 +41,8 @@ export const TemplateZoomModal: React.FC<Props> = ({ title, doc, onClose }) => {
     const stage = stageRef.current;
     if (!stage) return undefined;
     const fit = () => {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
+      const w = stage.clientWidth - 2 * STAGE_PAD;
+      const h = stage.clientHeight - 2 * STAGE_PAD;
       if (w > 0 && h > 0) setScale(Math.min(w / natural.width, h / natural.height, MAX_SCALE));
     };
     fit();
@@ -74,6 +76,7 @@ export const TemplateZoomModal: React.FC<Props> = ({ title, doc, onClose }) => {
               srcDoc={mode === 'unit' ? doc.unitHtml : doc.html}
               title={`${title}: ${mode === 'unit' ? 'uma unidade' : 'folha inteira'}`}
               sandbox=""
+              scrolling="no"
               tabIndex={-1}
               style={{ width: natural.width, height: natural.height, transform: `scale(${scale})` }}
             />

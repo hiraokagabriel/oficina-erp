@@ -148,7 +148,7 @@ function buildSheet(opts: { title: string; cols: number; rows: number; slotHtml:
   };
   const unitHtml = documentHtml(
     title,
-    `.sheet { width: ${unitMm.width}mm; height: ${unitMm.height}mm; padding: 0; grid-template-columns: 1fr; grid-template-rows: 1fr; }`,
+    `html, body { overflow: hidden; } .sheet { width: ${unitMm.width}mm; height: ${unitMm.height}mm; padding: 0; grid-template-columns: 1fr; grid-template-rows: 1fr; }`,
     slotHtml,
   );
   return { html, title, slots, unitHtml, unitMm };

@@ -65,7 +65,7 @@ Se `graphify-out/graph.json` existir neste PC, comece por ele as perguntas "onde
 ## Regras do projeto
 
 - Dados de cliente e financeiros são reais. Nunca ler, copiar ou commitar `database.json` nem `*.csv` (o `.gitignore` já os exclui; o `.claude/settings.json` bloqueia a leitura).
-- Não ler nem editar o que o `.gitignore` exclui: `node_modules`, `dist`, `src-tauri/target`, `src-tauri/Cargo.lock`, logs.
+- Não ler nem editar o que o `.gitignore` exclui: `node_modules`, `dist`, `src-tauri/target`, logs. `src-tauri/Cargo.lock` é versionado desde 2026-12-15 (o CI precisa dele para fixar as versões das crates do Tauri); não o edite à mão, só via `cargo` quando atualizar dependências.
 - Antes de mexer em `WorkOrder`, `Ledger` ou no formato do banco, verificar a compatibilidade com dados já salvos. Mudança de formato exige: subir `CURRENT_SCHEMA_VERSION`, acrescentar o passo em `src/utils/migrations.ts` (puro e idempotente) e um teste com fixture sintética.
 - Testar sempre com banco sintético em pasta temporária (campo `dbPath` em Config), nunca com o banco real. `node scripts/make-synthetic-db.mjs <pasta>` gera um (recusa `C:\OficinaData`).
 - NUNCA editar arquivo com `Get-Content`/`Set-Content` do PowerShell (corrompe acentos): use Edit/Write. `src/utils/encoding.test.ts` pega o estrago.

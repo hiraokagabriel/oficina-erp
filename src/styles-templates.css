@@ -36,4 +36,27 @@
   transform: scale(var(--tpl-scale)); transform-origin: top left; pointer-events: none;
 }
 
+.tpl-paper--zoom { cursor: zoom-in; }
+.tpl-paper--zoom:hover, .tpl-paper--zoom:focus-visible { border-color: var(--accent); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.tpl-paper__hint {
+  position: absolute; right: var(--sp-2); bottom: var(--sp-2); display: inline-flex; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2); border-radius: var(--radius-md); font-size: var(--fs-xs); font-weight: var(--fw-semibold);
+  background: var(--surface-1); color: var(--text); border: 1px solid var(--border-strong); pointer-events: none;
+}
+
+/* Janela de ampliação: o documento em tamanho grande, sobre papel branco em qualquer tema. */
+.tpl-zoom-overlay { z-index: 1300; }
+.tpl-zoom {
+  display: flex; flex-direction: column; gap: var(--sp-3); width: min(1100px, 96vw); height: min(900px, 96vh);
+  padding: var(--sp-4); box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+  background: var(--surface-1); color: var(--text);
+}
+.tpl-zoom__head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.tpl-zoom__title { margin: 0; font-size: var(--fs-lg); margin-right: auto; }
+.tpl-zoom__close { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--control-h); }
+.tpl-zoom__stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--surface-2); border-radius: var(--radius-md); overflow: hidden; padding: var(--sp-3); }
+.tpl-zoom__paper { position: relative; flex: none; background: #fff; border: 1px solid var(--border-strong); overflow: hidden; }
+.tpl-zoom__frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: top left; pointer-events: none; }
+.tpl-zoom__hint { margin: 0; font-size: var(--fs-xs); color: var(--text-2); }
+
 .tpl-print { align-self: flex-start; min-height: var(--control-h); display: inline-flex; align-items: center; gap: var(--sp-2); }

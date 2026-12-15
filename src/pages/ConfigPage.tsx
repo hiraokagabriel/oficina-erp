@@ -30,7 +30,7 @@ interface ConfigPageProps {
 // Prévia fiel aos tokens de src/styles-tokens.css (--bg-app, --surface-1, --border, --accent) de cada tema.
 const THEME_OPTIONS: { id: 'dark' | 'pastel'; name: string; text: string; bg: string; surface: string; border: string; accent: string }[] = [
   { id: 'dark', name: 'Escuro', text: 'Fundo escuro com detalhes em dourado. Bom para pouca luz.', bg: '#0E0F12', surface: '#17181C', border: '#33353D', accent: '#D4A514' },
-  { id: 'pastel', name: 'Pastel (claro)', text: 'Fundo claro com detalhes em violeta. Bom para ambientes bem iluminados.', bg: '#F7F5FA', surface: '#FFFFFF', border: '#E4DCEF', accent: '#6D28D9' },
+  { id: 'pastel', name: 'Pastel (claro)', text: 'Fundo claro com detalhes em azul de macacão. Bom para ambientes bem iluminados.', bg: '#F2F3F4', surface: '#FFFFFF', border: '#D4D9DE', accent: '#2B4A72' },
 ];
 
 // Seções do modo nuvem (Usuários, Aparelhos, Cópias de recuperação): import preguiçoso, o modo arquivo nunca carrega `src/auth`.

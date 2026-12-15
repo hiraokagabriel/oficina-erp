@@ -101,7 +101,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-[data-theme="pastel"] .margin-hist button { color: #5b21b6; border-color: #5b21b6; }
+[data-theme="pastel"] .margin-hist button { color: var(--accent-text); border-color: var(--accent-text); }
 
 /* Análise financeira da OS */
 .margin-goal-note { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }

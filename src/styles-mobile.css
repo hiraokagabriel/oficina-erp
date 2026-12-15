@@ -88,7 +88,7 @@
 }
 [data-layout="phone"] .ctx-menu button { min-height: 48px; }
 /* Pastel: a folha branca precisa se separar do fundo claro (borda de cima + sombra para cima). */
-[data-layout="phone"][data-theme="pastel"] .ctx-menu { border: 1px solid var(--border-strong) !important; border-bottom: 0 !important; box-shadow: 0 -8px 24px rgba(60, 40, 90, 0.22) !important; }
+[data-layout="phone"][data-theme="pastel"] .ctx-menu { border: 1px solid var(--border-strong) !important; border-bottom: 0 !important; box-shadow: 0 -8px 24px rgba(30, 40, 52, 0.22) !important; }
 
 /* R5 */
 [data-layout="phone"] .mk { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: var(--sp-3); }

@@ -3,6 +3,6 @@
 try {
   if (localStorage.getItem('oficina.theme') === 'pastel') {
     document.documentElement.setAttribute('data-theme', 'pastel');
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F7F5FA');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F2F3F4');
   }
 } catch (e) { /* localStorage indisponível: segue o escuro */ }

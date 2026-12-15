@@ -29,9 +29,16 @@ describe('buildSinteticaSheet', () => {
 
   it('cada ficha tem os campos do spec', () => {
     const { html } = buildSinteticaSheet(SHOP, 2);
-    for (const label of ['Data', 'OS nº', 'Placa', 'Veículo', 'Km', 'Serviço feito', 'Peças usadas', 'Observações', 'Mecânico']) {
+    for (const label of ['Data', 'OS nº', 'Placa', 'Veículo', 'Km', 'Serviços e peças', 'Valor (R$)', 'Observações', 'Mecânico']) {
       expect(count(html, `>${label}<`), label).toBe(2);
     }
+  });
+
+  it('uma só lista de serviços e peças, com coluna de valor em cada linha', () => {
+    const { html } = buildSinteticaSheet(SHOP, 2);
+    expect(html).not.toContain('>Serviço feito<');
+    expect(html).not.toContain('>Peças usadas<');
+    expect(count(html, 'class="v"')).toBe(2 * 9);
   });
 
   it('mais linhas pautadas quando há menos fichas por folha', () => {

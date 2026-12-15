@@ -47,7 +47,11 @@ const BASE_CSS = `
   .lbl { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
   .blk { display: flex; flex-direction: column; min-height: 0; }
   .blk .lbl { padding-bottom: 0.6mm; }
-  .ln { flex: 1; min-height: 0; border-bottom: 0.5pt solid #000; }
+  .ln { flex: 1; min-height: 0; border-bottom: 0.5pt solid #000; display: flex; }
+  .v { width: 30mm; flex: none; margin-left: auto; border-left: 0.5pt solid #000; }
+  .blk-hd { display: flex; padding-bottom: 0.6mm; }
+  .blk-hd .lbl { flex: 1; padding: 0; }
+  .blk-hd .vh { flex: none; width: 30mm; text-align: center; padding: 0; }
   .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
@@ -65,6 +69,10 @@ const field = (label: string, cls = ''): string =>
 
 const ruled = (label: string, lines: number): string =>
   `<div class="blk" style="flex: ${lines} 1 0"><span class="lbl">${label}</span>${'<div class="ln"></div>'.repeat(lines)}</div>`;
+
+/** Lista com coluna de valor: cabeçalho "rótulo | Valor (R$)" e linhas pautadas divididas pela coluna do valor. */
+const valued = (label: string, lines: number): string =>
+  `<div class="blk" style="flex: ${lines} 1 0"><div class="blk-hd"><span class="lbl">${label}</span><span class="lbl vh">Valor (R$)</span></div>${'<div class="ln"><span class="v"></span></div>'.repeat(lines)}</div>`;
 
 /** Monta a folha A4: `slotHtml` repetido `cols * rows` vezes numa grade de `1fr`. */
 function buildSheet(opts: { title: string; cols: number; rows: number; slotHtml: string }): TemplateDoc {
@@ -87,11 +95,11 @@ ${slotHtml.repeat(slots)}</div>
   return { html, title, slots };
 }
 
-/** Linhas pautadas por bloco (serviço, peças, observações): mais fichas por folha, menos linhas em cada. */
-const SINTETICA_LINES: Record<SinteticaCount, { svc: number; parts: number; obs: number }> = {
-  1: { svc: 12, parts: 6, obs: 4 },
-  2: { svc: 6, parts: 3, obs: 2 },
-  3: { svc: 4, parts: 2, obs: 1 },
+/** Linhas por bloco (lista de serviços e peças com valor, observações): mais fichas por folha, menos linhas em cada. */
+const SINTETICA_LINES: Record<SinteticaCount, { list: number; obs: number }> = {
+  1: { list: 18, obs: 4 },
+  2: { list: 9, obs: 2 },
+  3: { list: 6, obs: 1 },
 };
 
 /** Ficha sintética: o mecânico preenche à mão e entrega ao dono. Fichas empilhadas, sempre uma coluna. */
@@ -100,8 +108,7 @@ export function buildSinteticaSheet(shop: TemplateShop, perSheet: SinteticaCount
   const slotHtml = `<div class="slot">${header(shop, 'Ficha de serviço')}
   <div class="row">${field('Data')}${field('OS nº')}${field('Placa')}${field('Km')}</div>
   <div class="row">${field('Veículo', 'w2')}</div>
-  ${ruled('Serviço feito', n.svc)}
-  ${ruled('Peças usadas', n.parts)}
+  ${valued('Serviços e peças', n.list)}
   ${ruled('Observações', n.obs)}
   <div class="ft">${field('Mecânico')}</div>
 </div>

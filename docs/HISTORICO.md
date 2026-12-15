@@ -2,6 +2,27 @@
 
 Registro curto do que foi feito em cada sessão de trabalho, para consulta futura. Cada entrada diz o que aconteceu, o que ficou diferente do que se esperava e onde achar o detalhe no próprio repositório. Entradas novas vão no topo. Planejamento fica em `docs/PROXIMOS-PASSOS.md`; estado da nuvem em `docs/NUVEM-ESTADO.md`; versões em `docs/VERSOES.md`.
 
+## 2026-12-15 (tarde): aba "Impressos" (branch `feat/impressos`)
+
+### Resumo
+
+Nova aba para imprimir modelos em branco, sem dados do banco nem sincronização. Pedido do dono, função a função; nesta rodada entraram as duas primeiras: **ficha sintética** (o mecânico preenche à mão e entrega ao dono; 1, 2 ou 3 por A4, empilhadas) e **ficha de cadastro** (8 por A4, com furo para prender em arame). Não existia papel de referência: os campos foram propostos por Claude e aprovados no design.
+
+### Onde está
+
+- Design: `docs/superpowers/specs/2026-12-15-impressos-design.md`. Plano: `docs/superpowers/plans/2026-12-15-impressos.md`.
+- Código: `src/utils/printTemplates.ts` (folha A4 por grade `1fr`, 5 mm de margem, sem vão entre fichas), `src/utils/printTemplatesPrefs.ts` (`localStorage`, chave `oficina_impressos`), `src/pages/PrintTemplatesPage.tsx`, `src/styles-templates.css`. Navegação: `NavId` `IMPRESSOS` em `accessView.ts`, ação `templates.print` em `permissions.ts` (Dono e Recepção), `Sidebar`, `mobileNav` e `MobileNav` (no celular: "Disponível no computador").
+- Testes: `printTemplates.test.ts` (grade, campos, escape, preto e branco, snapshots), `printTemplatesPrefs.test.ts` e os de papéis e navegação. Total: 143 arquivos, 2060 testes; `npm run build` passou.
+
+### Verificado e não verificado
+
+- Verificado: PDF gerado pelo Edge com cada modelo tem 1 página A4; captura mostra a folha preenchida, 8 fichas de cadastro com um furo cada, fichas sintéticas empilhadas sem faixa vazia.
+- **Não verificado:** a aba dentro do app aberto (menu, pré-visualização, botão Imprimir) e a impressão em papel real (margem da impressora, posição do furo no arame).
+
+### Próximo
+
+O dono vai pedir as próximas funções da aba, uma a uma. Modelo novo = função que desenha uma ficha + contagem por folha em `printTemplates.ts`, cartão na página e teste.
+
 ## 2026-12-15: retomada, banco sintético, reorganização das branches
 
 ### Resumo

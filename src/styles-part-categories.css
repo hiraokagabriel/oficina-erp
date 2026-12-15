@@ -78,27 +78,21 @@
 
 /* ---- Ultraviolet Dawn (tema claro) — fix #44 ---- */
 [data-theme="pastel"] .pcs-dropdown {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.1),
-    0 0 0 1px rgba(108, 142, 239, 0.15);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--elev-3);
 }
 
 [data-theme="pastel"] .pcs-shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(108, 142, 239, 0.45),
-    transparent
-  );
+  display: none;
 }
 
 /* Variáveis usadas dentro de DropdownOption no tema claro */
 [data-theme="pastel"] {
   --pcs-divider:        rgba(0, 0, 0, 0.06);
   --text-secondary:     var(--text-muted, #6b7280);
-  --color-primary-400:  var(--primary, #6C8EEF);
+  --color-primary-400:  var(--accent);
+  --pcs-hover-bg:       color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 /* Foco visível do seletor de categoria (igual aos outros campos) */

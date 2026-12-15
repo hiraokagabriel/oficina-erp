@@ -6,7 +6,7 @@ export type Theme = 'dark' | 'pastel';
 export const THEME_STORAGE_KEY = 'oficina.theme';
 export const DEFAULT_THEME: Theme = 'dark';
 
-const THEME_COLORS: Record<Theme, string> = { dark: '#0E0F12', pastel: '#F7F5FA' };
+const THEME_COLORS: Record<Theme, string> = { dark: '#0E0F12', pastel: '#F2F3F4' };
 
 /** Só 'dark' e 'pastel' valem; qualquer outra coisa cai no escuro. */
 export const parseTheme = (raw: unknown): Theme => (raw === 'pastel' || raw === 'dark' ? raw : DEFAULT_THEME);

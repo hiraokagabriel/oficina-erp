@@ -2,15 +2,27 @@ import React, { useMemo, useState } from 'react';
 import type { WorkshopSettings } from '../types';
 import { Icon } from '../components/ui/Icon';
 import {
+  AVISO_PER_SHEET,
   CADASTRO_PER_SHEET,
+  CHAVEIRO_PER_SHEET,
+  RECIBO_COUNTS,
   SINTETICA_COUNTS,
+  buildAvisoSheet,
   buildCadastroSheet,
+  buildChaveiroSheet,
+  buildReciboSheet,
   buildSinteticaSheet,
+  buildVistoriaSheet,
+  printAviso,
   printCadastro,
+  printChaveiro,
+  printRecibo,
   printSintetica,
+  printVistoria,
+  type ReciboCount,
   type SinteticaCount,
 } from '../utils/printTemplates';
-import { readSinteticaCount, writeSinteticaCount } from '../utils/printTemplatesPrefs';
+import { readReciboCount, readSinteticaCount, writeReciboCount, writeSinteticaCount } from '../utils/printTemplatesPrefs';
 import '../styles-templates.css';
 
 interface Props {
@@ -24,16 +36,65 @@ const Preview: React.FC<{ html: string; label: string }> = ({ html, label }) => 
   </div>
 );
 
-export const PrintTemplatesPage: React.FC<Props> = ({ settings }) => {
-  const [count, setCount] = useState<SinteticaCount>(() => readSinteticaCount());
-  const shop = useMemo(() => ({ name: settings.name, logoText: settings.logoText }), [settings.name, settings.logoText]);
-  const sintetica = useMemo(() => buildSinteticaSheet(shop, count), [shop, count]);
-  const cadastro = useMemo(() => buildCadastroSheet(shop), [shop]);
+interface CardProps {
+  id: string;
+  title: string;
+  text: string;
+  html: string;
+  previewLabel: string;
+  onPrint: () => void;
+  /** Controle de quantidade por folha: seletor (várias opções) ou número fixo. */
+  perSheet: React.ReactNode;
+}
 
-  const pick = (n: SinteticaCount) => {
-    setCount(n);
-    writeSinteticaCount(n);
-  };
+const TemplateCard: React.FC<CardProps> = ({ id, title, text, html, previewLabel, onPrint, perSheet }) => (
+  <section className="tpl-card" aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`} className="tpl-card__title">{title}</h2>
+    <p className="tpl-card__text">{text}</p>
+    <div className="tpl-opts">{perSheet}</div>
+    <Preview html={html} label={previewLabel} />
+    <button type="button" className="btn tpl-print" onClick={onPrint}>
+      <Icon name="imprimir" size={18} /> Imprimir
+    </button>
+  </section>
+);
+
+const FixedCount: React.FC<{ n: number; label?: string }> = ({ n, label = 'Por folha' }) => (
+  <>
+    <span className="tpl-opts__label">{label}</span>
+    <strong className="tpl-opts__fixed">{n}</strong>
+  </>
+);
+
+function CountPicker<T extends number>({ id, label, options, value, onPick }: {
+  id: string;
+  label: string;
+  options: readonly T[];
+  value: T;
+  onPick: (n: T) => void;
+}) {
+  return (
+    <>
+      <span className="tpl-opts__label" id={id}>{label}</span>
+      <div className="segmented" role="group" aria-labelledby={id}>
+        {options.map(n => (
+          <button key={n} type="button" aria-pressed={value === n} onClick={() => onPick(n)}>{n}</button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export const PrintTemplatesPage: React.FC<Props> = ({ settings }) => {
+  const [sintCount, setSintCount] = useState<SinteticaCount>(() => readSinteticaCount());
+  const [reciboCount, setReciboCount] = useState<ReciboCount>(() => readReciboCount());
+  const shop = useMemo(() => ({ name: settings.name, logoText: settings.logoText }), [settings.name, settings.logoText]);
+  const sintetica = useMemo(() => buildSinteticaSheet(shop, sintCount), [shop, sintCount]);
+  const cadastro = useMemo(() => buildCadastroSheet(shop), [shop]);
+  const chaveiro = useMemo(() => buildChaveiroSheet(shop), [shop]);
+  const aviso = useMemo(() => buildAvisoSheet(shop), [shop]);
+  const vistoria = useMemo(() => buildVistoriaSheet(shop), [shop]);
+  const recibo = useMemo(() => buildReciboSheet(shop, reciboCount), [shop, reciboCount]);
 
   return (
     <div className="tpl-page">
@@ -43,35 +104,81 @@ export const PrintTemplatesPage: React.FC<Props> = ({ settings }) => {
       </div>
 
       <div className="tpl-grid">
-        <section className="tpl-card" aria-labelledby="tpl-sint-title">
-          <h2 id="tpl-sint-title" className="tpl-card__title">Ficha sintética</h2>
-          <p className="tpl-card__text">O mecânico preenche à mão e entrega para o dono. Fichas divididas na horizontal da folha A4.</p>
-          <div className="tpl-opts">
-            <span className="tpl-opts__label" id="tpl-sint-count">Fichas por folha</span>
-            <div className="segmented" role="group" aria-labelledby="tpl-sint-count">
-              {SINTETICA_COUNTS.map(n => (
-                <button key={n} type="button" aria-pressed={count === n} onClick={() => pick(n)}>{n}</button>
-              ))}
-            </div>
-          </div>
-          <Preview html={sintetica.html} label={`Pré-visualização da folha com ${count} ${count === 1 ? 'ficha sintética' : 'fichas sintéticas'}`} />
-          <button type="button" className="btn tpl-print" onClick={() => printSintetica(shop, count)}>
-            <Icon name="imprimir" size={18} /> Imprimir
-          </button>
-        </section>
+        <TemplateCard
+          id="tpl-sint"
+          title="Ficha sintética"
+          text="O mecânico preenche à mão e entrega para o dono. Fichas divididas na horizontal da folha A4."
+          html={sintetica.html}
+          previewLabel={`Pré-visualização da folha com ${sintCount} ${sintCount === 1 ? 'ficha sintética' : 'fichas sintéticas'}`}
+          onPrint={() => printSintetica(shop, sintCount)}
+          perSheet={
+            <CountPicker
+              id="tpl-sint-count"
+              label="Fichas por folha"
+              options={SINTETICA_COUNTS}
+              value={sintCount}
+              onPick={n => { setSintCount(n); writeSinteticaCount(n); }}
+            />
+          }
+        />
 
-        <section className="tpl-card" aria-labelledby="tpl-cad-title">
-          <h2 id="tpl-cad-title" className="tpl-card__title">Ficha de cadastro</h2>
-          <p className="tpl-card__text">{CADASTRO_PER_SHEET} por folha, cada uma com um furo para prender no arame e sair com um puxão.</p>
-          <div className="tpl-opts">
-            <span className="tpl-opts__label">Fichas por folha</span>
-            <strong className="tpl-opts__fixed">{CADASTRO_PER_SHEET}</strong>
-          </div>
-          <Preview html={cadastro.html} label={`Pré-visualização da folha com ${CADASTRO_PER_SHEET} fichas de cadastro`} />
-          <button type="button" className="btn tpl-print" onClick={() => printCadastro(shop)}>
-            <Icon name="imprimir" size={18} /> Imprimir
-          </button>
-        </section>
+        <TemplateCard
+          id="tpl-cad"
+          title="Ficha de cadastro"
+          text={`${CADASTRO_PER_SHEET} por folha, cada uma com um furo para prender no arame e sair com um puxão.`}
+          html={cadastro.html}
+          previewLabel={`Pré-visualização da folha com ${CADASTRO_PER_SHEET} fichas de cadastro`}
+          onPrint={() => printCadastro(shop)}
+          perSheet={<FixedCount n={CADASTRO_PER_SHEET} label="Fichas por folha" />}
+        />
+
+        <TemplateCard
+          id="tpl-key"
+          title="Etiqueta de chave"
+          text={`${CHAVEIRO_PER_SHEET} por folha, com furo para o chaveiro e a placa em destaque para achar o carro no pátio.`}
+          html={chaveiro.html}
+          previewLabel={`Pré-visualização da folha com ${CHAVEIRO_PER_SHEET} etiquetas de chave`}
+          onPrint={() => printChaveiro(shop)}
+          perSheet={<FixedCount n={CHAVEIRO_PER_SHEET} label="Etiquetas por folha" />}
+        />
+
+        <TemplateCard
+          id="tpl-warn"
+          title="Aviso “Não ligar”"
+          text="Para deixar no volante ou no painel do carro que não pode ser ligado nem movido."
+          html={aviso.html}
+          previewLabel={`Pré-visualização da folha com ${AVISO_PER_SHEET} avisos`}
+          onPrint={() => printAviso(shop)}
+          perSheet={<FixedCount n={AVISO_PER_SHEET} label="Avisos por folha" />}
+        />
+
+        <TemplateCard
+          id="tpl-vist"
+          title="Vistoria em branco"
+          text="Os mesmos itens do checklist do sistema, com OK, Trocar e Urgente para marcar à mão na bancada."
+          html={vistoria.html}
+          previewLabel="Pré-visualização da folha de vistoria em branco"
+          onPrint={() => printVistoria(shop)}
+          perSheet={<FixedCount n={1} label="Folhas por vistoria" />}
+        />
+
+        <TemplateCard
+          id="tpl-rec"
+          title="Recibo"
+          text="Recibo simples com valor, quem pagou, referente a, data e assinatura."
+          html={recibo.html}
+          previewLabel={`Pré-visualização da folha com ${reciboCount} recibos`}
+          onPrint={() => printRecibo(shop, reciboCount)}
+          perSheet={
+            <CountPicker
+              id="tpl-rec-count"
+              label="Recibos por folha"
+              options={RECIBO_COUNTS}
+              value={reciboCount}
+              onPick={n => { setReciboCount(n); writeReciboCount(n); }}
+            />
+          }
+        />
       </div>
     </div>
   );

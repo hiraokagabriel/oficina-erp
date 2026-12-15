@@ -38,6 +38,30 @@ exports[`folha cadastro > snapshot do documento 1`] = `
   .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
+  .tag { padding: 9mm 3mm 2.5mm; gap: 1mm; }
+  .tag .logo { position: absolute; top: 2.5mm; left: 3mm; width: 6mm; height: 6mm; font-size: 6pt; border-width: 0.8pt; }
+  .tag .shop { position: absolute; top: 3.5mm; right: 3mm; font-size: 6.5pt; }
+  .tag .fld { flex: 1 1 0; min-height: 0; }
+  .tag .fld.plate { flex: 1.5 1 0; border: 1.2pt solid #000; padding: 0.8mm 1.5mm; }
+  .tag .row { flex: 1 1 0; min-height: 0; gap: 2mm; }
+  .tag .lbl { font-size: 6pt; }
+  .warn { padding: 4mm; gap: 3mm; }
+  .warn .big { flex: none; border: 2.5pt solid #000; text-align: center; padding: 3mm 2mm; }
+  .warn .big b { display: block; font-size: 30pt; line-height: 1; font-weight: 900; letter-spacing: 0.02em; }
+  .warn .big span { display: block; margin-top: 1.5mm; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .warn .fld { min-height: 9mm; }
+  .money { flex: none; width: 48mm; border: 1.2pt solid #000; padding: 1mm 2mm; min-height: 11mm; display: flex; flex-direction: column; }
+  .money .lbl { font-size: 7pt; }
+  .vist { padding: 3mm; gap: 1.5mm; }
+  .legend { flex: none; font-size: 6.5pt; font-weight: 600; }
+  .cols { flex: 1 1 0; min-height: 0; display: flex; gap: 6mm; }
+  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .cat { flex: none; font-size: 7pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 0.9pt solid #000; padding-top: 1mm; line-height: 1.1; }
+  .it { flex: 1 1 0; min-height: 0; display: flex; align-items: center; border-bottom: 0.4pt solid #000; font-size: 7pt; }
+  .it-l { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .mk { width: 9mm; flex: none; text-align: center; display: flex; justify-content: center; }
+  .it.hdr { font-size: 6pt; font-weight: 800; text-transform: uppercase; border-bottom: 0.9pt solid #000; }
+  .box.s { width: 3mm; height: 3mm; border-width: 0.6pt; }
 
   .sheet { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
 </style>
@@ -167,6 +191,30 @@ exports[`folha sintética 1 > snapshot do documento 1`] = `
   .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
+  .tag { padding: 9mm 3mm 2.5mm; gap: 1mm; }
+  .tag .logo { position: absolute; top: 2.5mm; left: 3mm; width: 6mm; height: 6mm; font-size: 6pt; border-width: 0.8pt; }
+  .tag .shop { position: absolute; top: 3.5mm; right: 3mm; font-size: 6.5pt; }
+  .tag .fld { flex: 1 1 0; min-height: 0; }
+  .tag .fld.plate { flex: 1.5 1 0; border: 1.2pt solid #000; padding: 0.8mm 1.5mm; }
+  .tag .row { flex: 1 1 0; min-height: 0; gap: 2mm; }
+  .tag .lbl { font-size: 6pt; }
+  .warn { padding: 4mm; gap: 3mm; }
+  .warn .big { flex: none; border: 2.5pt solid #000; text-align: center; padding: 3mm 2mm; }
+  .warn .big b { display: block; font-size: 30pt; line-height: 1; font-weight: 900; letter-spacing: 0.02em; }
+  .warn .big span { display: block; margin-top: 1.5mm; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .warn .fld { min-height: 9mm; }
+  .money { flex: none; width: 48mm; border: 1.2pt solid #000; padding: 1mm 2mm; min-height: 11mm; display: flex; flex-direction: column; }
+  .money .lbl { font-size: 7pt; }
+  .vist { padding: 3mm; gap: 1.5mm; }
+  .legend { flex: none; font-size: 6.5pt; font-weight: 600; }
+  .cols { flex: 1 1 0; min-height: 0; display: flex; gap: 6mm; }
+  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .cat { flex: none; font-size: 7pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 0.9pt solid #000; padding-top: 1mm; line-height: 1.1; }
+  .it { flex: 1 1 0; min-height: 0; display: flex; align-items: center; border-bottom: 0.4pt solid #000; font-size: 7pt; }
+  .it-l { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .mk { width: 9mm; flex: none; text-align: center; display: flex; justify-content: center; }
+  .it.hdr { font-size: 6pt; font-weight: 800; text-transform: uppercase; border-bottom: 0.9pt solid #000; }
+  .box.s { width: 3mm; height: 3mm; border-width: 0.6pt; }
 
   .sheet { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(1, 1fr); }
 </style>
@@ -228,6 +276,30 @@ exports[`folha sintética 2 > snapshot do documento 1`] = `
   .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
+  .tag { padding: 9mm 3mm 2.5mm; gap: 1mm; }
+  .tag .logo { position: absolute; top: 2.5mm; left: 3mm; width: 6mm; height: 6mm; font-size: 6pt; border-width: 0.8pt; }
+  .tag .shop { position: absolute; top: 3.5mm; right: 3mm; font-size: 6.5pt; }
+  .tag .fld { flex: 1 1 0; min-height: 0; }
+  .tag .fld.plate { flex: 1.5 1 0; border: 1.2pt solid #000; padding: 0.8mm 1.5mm; }
+  .tag .row { flex: 1 1 0; min-height: 0; gap: 2mm; }
+  .tag .lbl { font-size: 6pt; }
+  .warn { padding: 4mm; gap: 3mm; }
+  .warn .big { flex: none; border: 2.5pt solid #000; text-align: center; padding: 3mm 2mm; }
+  .warn .big b { display: block; font-size: 30pt; line-height: 1; font-weight: 900; letter-spacing: 0.02em; }
+  .warn .big span { display: block; margin-top: 1.5mm; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .warn .fld { min-height: 9mm; }
+  .money { flex: none; width: 48mm; border: 1.2pt solid #000; padding: 1mm 2mm; min-height: 11mm; display: flex; flex-direction: column; }
+  .money .lbl { font-size: 7pt; }
+  .vist { padding: 3mm; gap: 1.5mm; }
+  .legend { flex: none; font-size: 6.5pt; font-weight: 600; }
+  .cols { flex: 1 1 0; min-height: 0; display: flex; gap: 6mm; }
+  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .cat { flex: none; font-size: 7pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 0.9pt solid #000; padding-top: 1mm; line-height: 1.1; }
+  .it { flex: 1 1 0; min-height: 0; display: flex; align-items: center; border-bottom: 0.4pt solid #000; font-size: 7pt; }
+  .it-l { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .mk { width: 9mm; flex: none; text-align: center; display: flex; justify-content: center; }
+  .it.hdr { font-size: 6pt; font-weight: 800; text-transform: uppercase; border-bottom: 0.9pt solid #000; }
+  .box.s { width: 3mm; height: 3mm; border-width: 0.6pt; }
 
   .sheet { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(2, 1fr); }
 </style>
@@ -301,6 +373,30 @@ exports[`folha sintética 3 > snapshot do documento 1`] = `
   .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
+  .tag { padding: 9mm 3mm 2.5mm; gap: 1mm; }
+  .tag .logo { position: absolute; top: 2.5mm; left: 3mm; width: 6mm; height: 6mm; font-size: 6pt; border-width: 0.8pt; }
+  .tag .shop { position: absolute; top: 3.5mm; right: 3mm; font-size: 6.5pt; }
+  .tag .fld { flex: 1 1 0; min-height: 0; }
+  .tag .fld.plate { flex: 1.5 1 0; border: 1.2pt solid #000; padding: 0.8mm 1.5mm; }
+  .tag .row { flex: 1 1 0; min-height: 0; gap: 2mm; }
+  .tag .lbl { font-size: 6pt; }
+  .warn { padding: 4mm; gap: 3mm; }
+  .warn .big { flex: none; border: 2.5pt solid #000; text-align: center; padding: 3mm 2mm; }
+  .warn .big b { display: block; font-size: 30pt; line-height: 1; font-weight: 900; letter-spacing: 0.02em; }
+  .warn .big span { display: block; margin-top: 1.5mm; font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .warn .fld { min-height: 9mm; }
+  .money { flex: none; width: 48mm; border: 1.2pt solid #000; padding: 1mm 2mm; min-height: 11mm; display: flex; flex-direction: column; }
+  .money .lbl { font-size: 7pt; }
+  .vist { padding: 3mm; gap: 1.5mm; }
+  .legend { flex: none; font-size: 6.5pt; font-weight: 600; }
+  .cols { flex: 1 1 0; min-height: 0; display: flex; gap: 6mm; }
+  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .cat { flex: none; font-size: 7pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 0.9pt solid #000; padding-top: 1mm; line-height: 1.1; }
+  .it { flex: 1 1 0; min-height: 0; display: flex; align-items: center; border-bottom: 0.4pt solid #000; font-size: 7pt; }
+  .it-l { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .mk { width: 9mm; flex: none; text-align: center; display: flex; justify-content: center; }
+  .it.hdr { font-size: 6pt; font-weight: 800; text-transform: uppercase; border-bottom: 0.9pt solid #000; }
+  .box.s { width: 3mm; height: 3mm; border-width: 0.6pt; }
 
   .sheet { grid-template-columns: repeat(1, 1fr); grid-template-rows: repeat(3, 1fr); }
 </style>

@@ -2,6 +2,10 @@
 
 Registro curto do que foi feito em cada sessão de trabalho, para consulta futura. Cada entrada diz o que aconteceu, o que ficou diferente do que se esperava e onde achar o detalhe no próprio repositório. Entradas novas vão no topo. Planejamento fica em `docs/PROXIMOS-PASSOS.md`; estado da nuvem em `docs/NUVEM-ESTADO.md`; versões em `docs/VERSOES.md`.
 
+## 2026-12-15 (noite): mais quatro impressos (branch `feat/impressos-2`)
+
+Depois do PR #49 (aba Impressos, CI com `build-test` e `rust`, `Cargo.lock` versionado), entraram quatro modelos pedidos pelo dono: **etiqueta de chave** (21 por folha, 3x7, furo no topo, placa em caixa), **aviso "Não ligar"** (2 por folha), **vistoria em branco** (as categorias e itens de `DEFAULT_CHECKLIST_CATEGORIES`, com OK, Trocar e Urgente para marcar à mão, em 2 colunas) e **recibo** (2 ou 3 por folha). A etiqueta e o aviso foram aprovados por imagem antes de codificar. `PrintTemplatesPage` virou uma lista de cartões (`TemplateCard`); `printTemplatesPrefs` passou a guardar também `reciboPerSheet`, mantendo a outra preferência ao gravar. Testes: 143 arquivos, 2074; `npm run build` passou; PDFs do Edge com 1 página A4 cada. **Não verificado:** a aba no app aberto e a impressão em papel.
+
 ## 2026-12-15 (tarde): aba "Impressos" (branch `feat/impressos`)
 
 ### Resumo

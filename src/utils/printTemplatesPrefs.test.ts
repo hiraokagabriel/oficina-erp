@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readSinteticaCount, writeSinteticaCount } from './printTemplatesPrefs';
+import { readReciboCount, readSinteticaCount, writeReciboCount, writeSinteticaCount } from './printTemplatesPrefs';
 
 const KEY = 'oficina_impressos';
 
@@ -40,6 +40,23 @@ describe('printTemplatesPrefs', () => {
       expect(readSinteticaCount()).toBe(1);
     },
   );
+
+  it('recibos por folha: padrão 2, grava e lê 2 e 3, valor inválido volta para 2', () => {
+    expect(readReciboCount()).toBe(2);
+    writeReciboCount(3);
+    expect(readReciboCount()).toBe(3);
+    store.d[KEY] = '{"reciboPerSheet":5}';
+    expect(readReciboCount()).toBe(2);
+  });
+
+  it('gravar um modelo não apaga a preferência do outro', () => {
+    writeSinteticaCount(3);
+    writeReciboCount(3);
+    expect(readSinteticaCount()).toBe(3);
+    expect(readReciboCount()).toBe(3);
+    writeSinteticaCount(2);
+    expect(readReciboCount()).toBe(3);
+  });
 
   it('localStorage que falha ao ler: 1, sem lançar', () => {
     vi.stubGlobal('localStorage', { ...store, getItem: () => { throw new Error('bloqueado'); } });

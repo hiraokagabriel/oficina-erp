@@ -30,10 +30,15 @@ const SHEET_HEIGHT_MM = PAGE_MM.height - 0.5;
 export type TemplateShop = Pick<WorkshopSettings, 'name' | 'logoText'>;
 
 export interface TemplateDoc {
+  /** Folha A4 inteira, o mesmo HTML que vai para a impressora. */
   html: string;
   title: string;
   /** Quantas fichas cabem na folha. */
   slots: number;
+  /** Uma única ficha, em tamanho real, para ampliar na tela (nunca é impressa). */
+  unitHtml: string;
+  /** Tamanho real de uma ficha, em milímetros. */
+  unitMm: { width: number; height: number };
 }
 
 const FONT = "'Inter', Arial, sans-serif";
@@ -116,25 +121,37 @@ const ruled = (label: string, lines: number): string =>
 const valued = (label: string, lines: number): string =>
   `<div class="blk" style="flex: ${lines} 1 0"><div class="blk-hd"><span class="lbl">${label}</span><span class="lbl vh">Valor (R$)</span></div>${'<div class="ln"><span class="v"></span></div>'.repeat(lines)}<div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>`;
 
-/** Monta a folha A4: `slotHtml` repetido `cols * rows` vezes numa grade de `1fr`. */
-function buildSheet(opts: { title: string; cols: number; rows: number; slotHtml: string }): TemplateDoc {
-  const { title, cols, rows, slotHtml } = opts;
-  const slots = cols * rows;
-  const html = `<!DOCTYPE html>
+const documentHtml = (title: string, sheetCss: string, body: string): string => `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(title)}</title>
 <style>${BASE_CSS}
-  .sheet { grid-template-columns: repeat(${cols}, 1fr); grid-template-rows: repeat(${rows}, 1fr); }
+  ${sheetCss}
 </style>
 </head>
 <body>
 <div class="sheet">
-${slotHtml.repeat(slots)}</div>
+${body}</div>
 </body>
 </html>`;
-  return { html, title, slots };
+
+/** Monta a folha A4: `slotHtml` repetido `cols * rows` vezes numa grade de `1fr`. */
+function buildSheet(opts: { title: string; cols: number; rows: number; slotHtml: string }): TemplateDoc {
+  const { title, cols, rows, slotHtml } = opts;
+  const slots = cols * rows;
+  const html = documentHtml(title, `.sheet { grid-template-columns: repeat(${cols}, 1fr); grid-template-rows: repeat(${rows}, 1fr); }`, slotHtml.repeat(slots));
+  // Uma ficha: a área útil da folha dividida pela grade, sem margem própria.
+  const unitMm = {
+    width: (PAGE_MM.width - 2 * PAGE_MM.margin) / cols,
+    height: (SHEET_HEIGHT_MM - 2 * PAGE_MM.margin) / rows,
+  };
+  const unitHtml = documentHtml(
+    title,
+    `.sheet { width: ${unitMm.width}mm; height: ${unitMm.height}mm; padding: 0; grid-template-columns: 1fr; grid-template-rows: 1fr; }`,
+    slotHtml,
+  );
+  return { html, title, slots, unitHtml, unitMm };
 }
 
 /** Linhas por bloco (lista de serviços e peças com valor, observações): mais fichas por folha, menos linhas em cada. */

@@ -190,6 +190,42 @@ describe('buildVistoriaSheet', () => {
   });
 });
 
+describe('versão de uma unidade (ampliação na tela)', () => {
+  const docs = [
+    ['sintética 1', buildSinteticaSheet(SHOP, 1), 1],
+    ['sintética 3', buildSinteticaSheet(SHOP, 3), 3],
+    ['cadastro', buildCadastroSheet(SHOP), 8],
+    ['chaveiro', buildChaveiroSheet(SHOP), 21],
+    ['aviso', buildAvisoSheet(SHOP), 2],
+    ['vistoria', buildVistoriaSheet(SHOP), 1],
+    ['recibo 2', buildReciboSheet(SHOP, 2), 2],
+  ] as const;
+
+  it.each(docs)('%s: uma só ficha, do tamanho de uma célula da grade', (_nome, doc, slots) => {
+    expect(doc.slots).toBe(slots);
+    expect(count(doc.unitHtml, 'class="slot')).toBe(1);
+    expect(doc.unitHtml).toContain(`width: ${doc.unitMm.width}mm; height: ${doc.unitMm.height}mm; padding: 0`);
+    expect(doc.unitMm.width).toBeGreaterThan(0);
+    expect(doc.unitMm.height).toBeGreaterThan(0);
+  });
+
+  it('medidas: cadastro 100 x ~71,6 mm; chaveiro ~66,7 x ~40,9 mm; sintética 1 ocupa a área útil', () => {
+    const cad = buildCadastroSheet(SHOP).unitMm;
+    expect(cad.width).toBeCloseTo(100, 5);
+    expect(cad.height).toBeCloseTo((296.5 - 10) / 4, 5);
+    const key = buildChaveiroSheet(SHOP).unitMm;
+    expect(key.width).toBeCloseTo(200 / 3, 5);
+    expect(key.height).toBeCloseTo((296.5 - 10) / 7, 5);
+    const s1 = buildSinteticaSheet(SHOP, 1).unitMm;
+    expect(s1.width).toBeCloseTo(200, 5);
+    expect(s1.height).toBeCloseTo(286.5, 5);
+  });
+
+  it('a folha impressa não muda: continua com todas as fichas', () => {
+    expect(count(buildCadastroSheet(SHOP).html, 'class="slot')).toBe(8);
+  });
+});
+
 describe('texto da oficina', () => {
   const evil: TemplateShop = { name: '<b>A&B "x"</b>', logoText: '<x>' };
 

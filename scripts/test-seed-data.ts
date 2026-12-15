@@ -34,7 +34,7 @@ const postgres = createRequire(process.cwd() + '/package.json')('postgres') as (
 
 const keys = JSON.parse(execFileSync('npx', ['supabase', 'projects', 'api-keys', '--project-ref', TEST, '-o', 'json'],
   { encoding: 'utf8', shell: true, stdio: ['ignore', 'pipe', 'ignore'] })) as { name: string; api_key: string }[];
-const SERVICE = keys.find(k => k.name === 'service_role')?.api_key ?? '';
+const SERVICE = (keys.find(k => k.name === 'service_role') ?? keys.find(k => (k as { type?: string }).type === 'secret'))?.api_key ?? '';
 
 const main = async (): Promise<void> => {
   const sql = postgres(DB, { max: 1, onnotice: () => {} });

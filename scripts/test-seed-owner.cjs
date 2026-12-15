@@ -9,7 +9,9 @@ const env = {}
 for (const l of fs.readFileSync(repo + '/.env.test.local', 'utf8').split('\n')) { const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.+?)\s*$/); if (m) env[m[1]] = m[2].replace(/^["']|["']$/g, '') }
 const DB = env.TEST_DB_URL, URL_ = env.TEST_SUPABASE_URL.replace(/\/+$/, '')
 if (!DB.includes('xtnnayaxufhmyrqcwwnr') || DB.includes('stblagzkkffbjuzltfrt') || !URL_.includes('xtnnayaxufhmyrqcwwnr')) throw new Error('nao e teste')
-const SERVICE = JSON.parse(execFileSync('npx', ['supabase', 'projects', 'api-keys', '--project-ref', 'xtnnayaxufhmyrqcwwnr', '-o', 'json'], { encoding: 'utf8', shell: true, cwd: repo })).find(x => x.name === 'service_role').api_key
+const KEYS = JSON.parse(execFileSync('npx', ['supabase', 'projects', 'api-keys', '--project-ref', 'xtnnayaxufhmyrqcwwnr', '-o', 'json'], { encoding: 'utf8', shell: true, cwd: repo }))
+// A CLI nova devolve a chave como name "default" + type "secret"; a antiga, name "service_role".
+const SERVICE = (KEYS.find(x => x.name === 'service_role') || KEYS.find(x => x.type === 'secret')).api_key
 const email = process.argv.slice(2).find(a => !a.startsWith('--'))
 // --vazio: oficina nova com import_state 'vazio' (para testar a importação); padrão 'concluido'.
 const importState = process.argv.includes('--vazio') ? 'vazio' : 'concluido'

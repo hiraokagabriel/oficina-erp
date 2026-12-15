@@ -46,7 +46,7 @@ Hoje não existe ficha de papel no fluxo da oficina. O dono quer que o mecânico
 
 ### Modelos
 
-- **Ficha sintética** (`slotHtml` com cabeçalho): logo e nome da oficina; campos Data, OS nº, Placa, Veículo, Km; uma única lista "Serviços e peças" (linhas pautadas, a maior parte da altura) com uma coluna "Valor (R$)" à direita de cada linha (ajuste do dono em 2026-12-15, no lugar dos blocos separados "Serviço feito" e "Peças usadas"); "Observações"; rodapé "Mecânico". Larguras dos campos proporcionais para caber em 1 ficha por folha sem desperdiçar espaço e legíveis em 3.
+- **Ficha sintética** (`slotHtml` com cabeçalho): logo e nome da oficina; campos Data, OS nº, Placa, Veículo, Km; uma única lista "Serviços e peças" (linhas pautadas, a maior parte da altura) com uma coluna "Valor (R$)" à direita de cada linha (ajuste do dono em 2026-12-15, no lugar dos blocos separados "Serviço feito" e "Peças usadas"); linha "Total" alinhada à coluna de valor; "Observações"; rodapé "Mecânico" com as caixas "Serviço concluído" e "Precisa de retorno" (sugestões aceitas pelo dono em 2026-12-15). Larguras dos campos proporcionais para caber em 1 ficha por folha sem desperdiçar espaço e legíveis em 3.
 - **Ficha de cadastro** (8 por folha, ~99 × 72 mm cada): furo (círculo pequeno, borda fina, ~5 mm) centralizado perto da borda superior de cada ficha, com folga acima para o arame não rasgar o texto; campos Nome e sobrenome, Veículo, Placa, Cor, Ano, em linhas largas para letra de mão; logo pequeno.
 
 ### Tela e navegação

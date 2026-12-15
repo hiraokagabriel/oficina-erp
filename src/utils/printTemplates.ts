@@ -52,7 +52,13 @@ const BASE_CSS = `
   .blk-hd { display: flex; padding-bottom: 0.6mm; }
   .blk-hd .lbl { flex: 1; padding: 0; }
   .blk-hd .vh { flex: none; width: 30mm; text-align: center; padding: 0; }
-  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .tot { flex: none; display: flex; align-items: stretch; min-height: 7mm; }
+  .tot .lbl { flex: 1; align-self: center; text-align: right; padding-right: 2mm; font-size: 8pt; }
+  .tot .tv { width: 30mm; flex: none; border: 0.9pt solid #000; }
+  .ft { flex: none; display: flex; align-items: flex-end; gap: 4mm; margin-top: auto; }
+  .chk { display: flex; align-items: center; gap: 1.5mm; padding-bottom: 0.8mm; flex: none; }
+  .chk .lbl { font-size: 7.5pt; }
+  .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
 `;
@@ -67,12 +73,15 @@ const header = (shop: TemplateShop, title?: string): string => `
 const field = (label: string, cls = ''): string =>
   `<div class="fld${cls ? ` ${cls}` : ''}"><span class="lbl">${label}</span></div>`;
 
+const check = (label: string): string =>
+  `<span class="chk"><i class="box"></i><span class="lbl">${label}</span></span>`;
+
 const ruled = (label: string, lines: number): string =>
   `<div class="blk" style="flex: ${lines} 1 0"><span class="lbl">${label}</span>${'<div class="ln"></div>'.repeat(lines)}</div>`;
 
 /** Lista com coluna de valor: cabeçalho "rótulo | Valor (R$)" e linhas pautadas divididas pela coluna do valor. */
 const valued = (label: string, lines: number): string =>
-  `<div class="blk" style="flex: ${lines} 1 0"><div class="blk-hd"><span class="lbl">${label}</span><span class="lbl vh">Valor (R$)</span></div>${'<div class="ln"><span class="v"></span></div>'.repeat(lines)}</div>`;
+  `<div class="blk" style="flex: ${lines} 1 0"><div class="blk-hd"><span class="lbl">${label}</span><span class="lbl vh">Valor (R$)</span></div>${'<div class="ln"><span class="v"></span></div>'.repeat(lines)}<div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>`;
 
 /** Monta a folha A4: `slotHtml` repetido `cols * rows` vezes numa grade de `1fr`. */
 function buildSheet(opts: { title: string; cols: number; rows: number; slotHtml: string }): TemplateDoc {
@@ -110,7 +119,7 @@ export function buildSinteticaSheet(shop: TemplateShop, perSheet: SinteticaCount
   <div class="row">${field('Veículo', 'w2')}</div>
   ${valued('Serviços e peças', n.list)}
   ${ruled('Observações', n.obs)}
-  <div class="ft">${field('Mecânico')}</div>
+  <div class="ft">${field('Mecânico')}${check('Serviço concluído')}${check('Precisa de retorno')}</div>
 </div>
 `;
   return buildSheet({

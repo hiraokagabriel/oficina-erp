@@ -29,7 +29,13 @@ exports[`folha cadastro > snapshot do documento 1`] = `
   .blk-hd { display: flex; padding-bottom: 0.6mm; }
   .blk-hd .lbl { flex: 1; padding: 0; }
   .blk-hd .vh { flex: none; width: 30mm; text-align: center; padding: 0; }
-  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .tot { flex: none; display: flex; align-items: stretch; min-height: 7mm; }
+  .tot .lbl { flex: 1; align-self: center; text-align: right; padding-right: 2mm; font-size: 8pt; }
+  .tot .tv { width: 30mm; flex: none; border: 0.9pt solid #000; }
+  .ft { flex: none; display: flex; align-items: flex-end; gap: 4mm; margin-top: auto; }
+  .chk { display: flex; align-items: center; gap: 1.5mm; padding-bottom: 0.8mm; flex: none; }
+  .chk .lbl { font-size: 7.5pt; }
+  .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
 
@@ -152,7 +158,13 @@ exports[`folha sintética 1 > snapshot do documento 1`] = `
   .blk-hd { display: flex; padding-bottom: 0.6mm; }
   .blk-hd .lbl { flex: 1; padding: 0; }
   .blk-hd .vh { flex: none; width: 30mm; text-align: center; padding: 0; }
-  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .tot { flex: none; display: flex; align-items: stretch; min-height: 7mm; }
+  .tot .lbl { flex: 1; align-self: center; text-align: right; padding-right: 2mm; font-size: 8pt; }
+  .tot .tv { width: 30mm; flex: none; border: 0.9pt solid #000; }
+  .ft { flex: none; display: flex; align-items: flex-end; gap: 4mm; margin-top: auto; }
+  .chk { display: flex; align-items: center; gap: 1.5mm; padding-bottom: 0.8mm; flex: none; }
+  .chk .lbl { font-size: 7.5pt; }
+  .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
 
@@ -169,9 +181,9 @@ exports[`folha sintética 1 > snapshot do documento 1`] = `
   </div>
   <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
   <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
-  <div class="blk" style="flex: 18 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div></div>
+  <div class="blk" style="flex: 18 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>
   <div class="blk" style="flex: 4 1 0"><span class="lbl">Observações</span><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
-  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div><span class="chk"><i class="box"></i><span class="lbl">Serviço concluído</span></span><span class="chk"><i class="box"></i><span class="lbl">Precisa de retorno</span></span></div>
 </div>
 </div>
 </body>
@@ -207,7 +219,13 @@ exports[`folha sintética 2 > snapshot do documento 1`] = `
   .blk-hd { display: flex; padding-bottom: 0.6mm; }
   .blk-hd .lbl { flex: 1; padding: 0; }
   .blk-hd .vh { flex: none; width: 30mm; text-align: center; padding: 0; }
-  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .tot { flex: none; display: flex; align-items: stretch; min-height: 7mm; }
+  .tot .lbl { flex: 1; align-self: center; text-align: right; padding-right: 2mm; font-size: 8pt; }
+  .tot .tv { width: 30mm; flex: none; border: 0.9pt solid #000; }
+  .ft { flex: none; display: flex; align-items: flex-end; gap: 4mm; margin-top: auto; }
+  .chk { display: flex; align-items: center; gap: 1.5mm; padding-bottom: 0.8mm; flex: none; }
+  .chk .lbl { font-size: 7.5pt; }
+  .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
 
@@ -224,9 +242,9 @@ exports[`folha sintética 2 > snapshot do documento 1`] = `
   </div>
   <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
   <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
-  <div class="blk" style="flex: 9 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div></div>
+  <div class="blk" style="flex: 9 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>
   <div class="blk" style="flex: 2 1 0"><span class="lbl">Observações</span><div class="ln"></div><div class="ln"></div></div>
-  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div><span class="chk"><i class="box"></i><span class="lbl">Serviço concluído</span></span><span class="chk"><i class="box"></i><span class="lbl">Precisa de retorno</span></span></div>
 </div>
 <div class="slot">
   <div class="hd">
@@ -236,9 +254,9 @@ exports[`folha sintética 2 > snapshot do documento 1`] = `
   </div>
   <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
   <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
-  <div class="blk" style="flex: 9 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div></div>
+  <div class="blk" style="flex: 9 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>
   <div class="blk" style="flex: 2 1 0"><span class="lbl">Observações</span><div class="ln"></div><div class="ln"></div></div>
-  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div><span class="chk"><i class="box"></i><span class="lbl">Serviço concluído</span></span><span class="chk"><i class="box"></i><span class="lbl">Precisa de retorno</span></span></div>
 </div>
 </div>
 </body>
@@ -274,7 +292,13 @@ exports[`folha sintética 3 > snapshot do documento 1`] = `
   .blk-hd { display: flex; padding-bottom: 0.6mm; }
   .blk-hd .lbl { flex: 1; padding: 0; }
   .blk-hd .vh { flex: none; width: 30mm; text-align: center; padding: 0; }
-  .ft { flex: none; display: flex; gap: 2.5mm; margin-top: auto; }
+  .tot { flex: none; display: flex; align-items: stretch; min-height: 7mm; }
+  .tot .lbl { flex: 1; align-self: center; text-align: right; padding-right: 2mm; font-size: 8pt; }
+  .tot .tv { width: 30mm; flex: none; border: 0.9pt solid #000; }
+  .ft { flex: none; display: flex; align-items: flex-end; gap: 4mm; margin-top: auto; }
+  .chk { display: flex; align-items: center; gap: 1.5mm; padding-bottom: 0.8mm; flex: none; }
+  .chk .lbl { font-size: 7.5pt; }
+  .box { display: inline-block; width: 4mm; height: 4mm; border: 0.7pt solid #000; flex: none; }
   .hole { position: absolute; top: 3.5mm; left: 50%; margin-left: -2.5mm; width: 5mm; height: 5mm; border: 0.6pt solid #000; border-radius: 50%; }
   .cad { padding-top: 11mm; }
 
@@ -291,9 +315,9 @@ exports[`folha sintética 3 > snapshot do documento 1`] = `
   </div>
   <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
   <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
-  <div class="blk" style="flex: 6 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div></div>
+  <div class="blk" style="flex: 6 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>
   <div class="blk" style="flex: 1 1 0"><span class="lbl">Observações</span><div class="ln"></div></div>
-  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div><span class="chk"><i class="box"></i><span class="lbl">Serviço concluído</span></span><span class="chk"><i class="box"></i><span class="lbl">Precisa de retorno</span></span></div>
 </div>
 <div class="slot">
   <div class="hd">
@@ -303,9 +327,9 @@ exports[`folha sintética 3 > snapshot do documento 1`] = `
   </div>
   <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
   <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
-  <div class="blk" style="flex: 6 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div></div>
+  <div class="blk" style="flex: 6 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>
   <div class="blk" style="flex: 1 1 0"><span class="lbl">Observações</span><div class="ln"></div></div>
-  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div><span class="chk"><i class="box"></i><span class="lbl">Serviço concluído</span></span><span class="chk"><i class="box"></i><span class="lbl">Precisa de retorno</span></span></div>
 </div>
 <div class="slot">
   <div class="hd">
@@ -315,9 +339,9 @@ exports[`folha sintética 3 > snapshot do documento 1`] = `
   </div>
   <div class="row"><div class="fld"><span class="lbl">Data</span></div><div class="fld"><span class="lbl">OS nº</span></div><div class="fld"><span class="lbl">Placa</span></div><div class="fld"><span class="lbl">Km</span></div></div>
   <div class="row"><div class="fld w2"><span class="lbl">Veículo</span></div></div>
-  <div class="blk" style="flex: 6 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div></div>
+  <div class="blk" style="flex: 6 1 0"><div class="blk-hd"><span class="lbl">Serviços e peças</span><span class="lbl vh">Valor (R$)</span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="ln"><span class="v"></span></div><div class="tot"><span class="lbl">Total</span><span class="tv"></span></div></div>
   <div class="blk" style="flex: 1 1 0"><span class="lbl">Observações</span><div class="ln"></div></div>
-  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div></div>
+  <div class="ft"><div class="fld"><span class="lbl">Mecânico</span></div><span class="chk"><i class="box"></i><span class="lbl">Serviço concluído</span></span><span class="chk"><i class="box"></i><span class="lbl">Precisa de retorno</span></span></div>
 </div>
 </div>
 </body>

@@ -29,8 +29,24 @@ describe('buildSinteticaSheet', () => {
 
   it('cada ficha tem os campos do spec', () => {
     const { html } = buildSinteticaSheet(SHOP, 2);
-    for (const label of ['Data', 'OS nº', 'Placa', 'Veículo', 'Km', 'Serviços e peças', 'Valor (R$)', 'Observações', 'Mecânico']) {
+    for (const label of ['Data', 'OS nº', 'Placa', 'Veículo', 'Km', 'Serviços e peças', 'Valor (R$)', 'Total', 'Observações', 'Mecânico']) {
       expect(count(html, `>${label}<`), label).toBe(2);
+    }
+  });
+
+  it('caixas de marcar "Serviço concluído" e "Precisa de retorno" em cada ficha', () => {
+    for (const n of SINTETICA_COUNTS) {
+      const { html } = buildSinteticaSheet(SHOP, n);
+      expect(count(html, '>Serviço concluído<'), `concluído ${n}`).toBe(n);
+      expect(count(html, '>Precisa de retorno<'), `retorno ${n}`).toBe(n);
+      expect(count(html, 'class="box"'), `caixas ${n}`).toBe(2 * n);
+    }
+  });
+
+  it('linha Total alinhada à coluna de valor, uma por ficha', () => {
+    for (const n of SINTETICA_COUNTS) {
+      const { html } = buildSinteticaSheet(SHOP, n);
+      expect(count(html, 'class="tot"'), `total ${n}`).toBe(n);
     }
   });
 

@@ -1,0 +1,39 @@
+/* ===================================
+   IMPRESSOS (modelos em branco para imprimir)
+   Só tokens do tema; componentes base (.btn, .segmented). O padding vem do .main-content.
+   A folha da pré-visualização é papel: fica branca em qualquer tema.
+   =================================== */
+
+.tpl-page { display: flex; flex-direction: column; gap: var(--sp-6); max-width: 1100px; margin: 0 auto; min-width: 0; }
+.tpl-head { display: flex; flex-direction: column; gap: var(--sp-1); }
+.tpl-title { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--text); }
+.tpl-subtitle { margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
+
+.tpl-grid { display: grid; grid-template-columns: 1fr; gap: var(--sp-6); }
+@media (min-width: 900px) { .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.tpl-card {
+  display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-card);
+  padding: var(--sp-4) var(--sp-6); color: var(--text);
+}
+.tpl-card__title { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.tpl-card__text { margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
+
+.tpl-opts { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--control-h); }
+.tpl-opts__label { font-size: var(--fs-sm); color: var(--text-2); }
+.tpl-opts__fixed { font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+
+/* Pré-visualização: o iframe tem o tamanho real do A4 (794 x 1121 px) e é reduzido pela escala; o contêiner tem o tamanho já reduzido. */
+.tpl-paper {
+  --tpl-scale: 0.4;
+  align-self: center; position: relative; overflow: hidden;
+  width: calc(794px * var(--tpl-scale)); height: calc(1121px * var(--tpl-scale));
+  background: #fff; border: 1px solid var(--border-strong);
+}
+.tpl-frame {
+  position: absolute; top: 0; left: 0; width: 794px; height: 1121px; border: 0;
+  transform: scale(var(--tpl-scale)); transform-origin: top left; pointer-events: none;
+}
+
+.tpl-print { align-self: flex-start; min-height: var(--control-h); display: inline-flex; align-items: center; gap: var(--sp-2); }

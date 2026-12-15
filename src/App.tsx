@@ -38,6 +38,7 @@ const AgendaPage = lazy(() => import('./pages/AgendaPage').then(m => ({ default:
 const CRMPage = lazy(() => import('./pages/CRMPage').then(m => ({ default: m.CRMPage })));
 const ProcessPage = lazy(() => import('./pages/ProcessPage').then(m => ({ default: m.ProcessPage })));
 const PartsPage = lazy(() => import('./pages/PartsPage').then(m => ({ default: m.PartsPage })));
+const PrintTemplatesPage = lazy(() => import('./pages/PrintTemplatesPage').then(m => ({ default: m.PrintTemplatesPage })));
 const ConfigPage = lazy(() => import('./pages/ConfigPage').then(m => ({ default: m.ConfigPage })));
 const OSModal = lazy(() => import('./modals/OSModal').then(m => ({ default: m.OSModal })));
 const EntryModal = lazy(() => import('./modals/EntryModal').then(m => ({ default: m.EntryModal })));
@@ -1232,6 +1233,10 @@ Abrir OS?`)) {
                 settings={settings}
                 isLoading={isLoading}
               />
+            )}
+
+            {activeTab === 'IMPRESSOS' && canSeeTab(access, 'IMPRESSOS') && (
+              <PrintTemplatesPage settings={settings} />
             )}
 
             {activeTab === 'CONFIG' && canSeeTab(access, 'CONFIG') && (

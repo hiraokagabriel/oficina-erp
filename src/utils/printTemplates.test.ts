@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_CHECKLIST_CATEGORIES } from '../types';
 import {
+  AVISO_PER_SHEET,
   CADASTRO_PER_SHEET,
+  CHAVEIRO_PER_SHEET,
+  RECIBO_COUNTS,
   SINTETICA_COUNTS,
+  buildAvisoSheet,
   buildCadastroSheet,
+  buildChaveiroSheet,
+  buildReciboSheet,
   buildSinteticaSheet,
+  buildVistoriaSheet,
   type TemplateShop,
 } from './printTemplates';
 
@@ -106,6 +114,79 @@ describe.each([
 
   it('snapshot do documento', () => {
     expect(build().html).toMatchSnapshot();
+  });
+});
+
+describe('buildChaveiroSheet', () => {
+  it('21 etiquetas em 3 colunas por 7 linhas, um furo em cada', () => {
+    const doc = buildChaveiroSheet(SHOP);
+    expect(doc.slots).toBe(CHAVEIRO_PER_SHEET);
+    expect(count(doc.html, 'class="slot tag"')).toBe(21);
+    expect(count(doc.html, 'class="hole"')).toBe(21);
+    expect(doc.html).toContain('grid-template-columns: repeat(3, 1fr)');
+    expect(doc.html).toContain('grid-template-rows: repeat(7, 1fr)');
+  });
+
+  it('placa em caixa própria e demais campos em cada etiqueta', () => {
+    const { html } = buildChaveiroSheet(SHOP);
+    expect(count(html, 'class="fld plate"')).toBe(21);
+    for (const label of ['Placa', 'Veículo', 'OS nº', 'Data', 'Cliente']) {
+      expect(count(html, `>${label}<`), label).toBe(21);
+    }
+  });
+});
+
+describe('buildAvisoSheet', () => {
+  it('2 avisos empilhados com o título NÃO LIGAR e os campos', () => {
+    const doc = buildAvisoSheet(SHOP);
+    expect(doc.slots).toBe(AVISO_PER_SHEET);
+    expect(count(doc.html, 'class="slot warn"')).toBe(2);
+    expect(count(doc.html, '<b>NÃO LIGAR</b>')).toBe(2);
+    for (const label of ['Veículo', 'Placa', 'Motivo', 'Data', 'Responsável']) {
+      expect(count(doc.html, `>${label}<`), label).toBe(2);
+    }
+  });
+});
+
+describe('buildReciboSheet', () => {
+  it.each(RECIBO_COUNTS)('%i por folha: recibos empilhados em 1 coluna', (n) => {
+    const doc = buildReciboSheet(SHOP, n);
+    expect(doc.slots).toBe(n);
+    expect(count(doc.html, 'class="slot"')).toBe(n);
+    expect(doc.html).toContain(`grid-template-rows: repeat(${n}, 1fr)`);
+    expect(doc.title).toBe(`Recibo (${n} por folha)`);
+  });
+
+  it('campos do recibo em cada via', () => {
+    const { html } = buildReciboSheet(SHOP, 3);
+    for (const label of ['Nº', 'Valor (R$)', 'Recebi de', 'A importância de (por extenso)', 'Referente a', 'Data', 'Assinatura']) {
+      expect(count(html, `>${label}<`), label).toBe(3);
+    }
+  });
+});
+
+describe('buildVistoriaSheet', () => {
+  it('uma folha só, com todas as categorias e itens do checklist do sistema', () => {
+    const doc = buildVistoriaSheet(SHOP);
+    expect(doc.slots).toBe(1);
+    for (const cat of DEFAULT_CHECKLIST_CATEGORIES) {
+      expect(doc.html, cat.label).toContain(`>${cat.label}<`);
+      for (const item of cat.items) expect(doc.html, item.label).toContain(`>${item.label}<`);
+    }
+  });
+
+  it('3 quadrados (OK, Trocar, Urgente) por item', () => {
+    const items = DEFAULT_CHECKLIST_CATEGORIES.reduce((n, c) => n + c.items.length, 0);
+    const { html } = buildVistoriaSheet(SHOP);
+    expect(count(html, 'class="box s"')).toBe(items * 3);
+    expect(count(html, '>OK<')).toBe(2);
+    expect(count(html, '>Trocar<')).toBe(2);
+  });
+
+  it('duas colunas, sem categoria repetida nem perdida', () => {
+    const { html } = buildVistoriaSheet(SHOP);
+    expect(count(html, 'class="col"')).toBe(2);
+    expect(count(html, 'class="cat"')).toBe(DEFAULT_CHECKLIST_CATEGORIES.length);
   });
 });
 

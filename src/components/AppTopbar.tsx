@@ -110,6 +110,9 @@ export const AppTopbar: React.FC = () => {
               <button type="button" role="menuitemradio" aria-checked={theme === 'pastel'} className="topbar-menu-item" onClick={() => setTheme('pastel')}>
                 <span className="topbar-radio" aria-hidden="true">{theme === 'pastel' ? <Icon name="check" size={16} /> : null}</span> Pastel
               </button>
+              <button type="button" role="menuitemradio" aria-checked={theme === 'neobrutal'} className="topbar-menu-item" onClick={() => setTheme('neobrutal')}>
+                <span className="topbar-radio" aria-hidden="true">{theme === 'neobrutal' ? <Icon name="check" size={16} /> : null}</span> Neobrutalismo
+              </button>
             </div>
             {!sharedDevice && (
               <button type="button" role="menuitem" className="topbar-menu-item" onClick={() => pick('signout')}>

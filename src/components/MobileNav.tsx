@@ -47,6 +47,7 @@ const MoreSheet: React.FC<{ onClose: () => void; onPick: (tab: NavId) => void; o
           <div className="segmented">
             <button type="button" className="segmented-btn" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>Escuro</button>
             <button type="button" className="segmented-btn" aria-pressed={theme === 'pastel'} onClick={() => setTheme('pastel')}>Pastel</button>
+            <button type="button" className="segmented-btn" aria-pressed={theme === 'neobrutal'} onClick={() => setTheme('neobrutal')}>Neobrutal</button>
           </div>
         </div>
         {!sharedDevice && (

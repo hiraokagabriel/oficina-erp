@@ -5,6 +5,7 @@ import { parseTargetMarginDraft } from '../services/margin';
 import { setShowMarginOnBoard } from '../utils/showMarginSetting';
 import { HomeTab, readHomeTab, writeHomeTab } from '../utils/todayPrefs';
 import { Icon } from '../components/ui/Icon';
+import type { Theme } from '../utils/theme';
 import { DEFAULT_LOGO_TEXT, normalizeLogoText } from '../utils/logo';
 import { defaultPdfFolder, isPdfAvailable, openFolder } from '../utils/documentOutput';
 import { getPdfFolder, setPdfFolder } from '../utils/pdfFolder';
@@ -16,8 +17,8 @@ import '../styles-config.css';
 interface ConfigPageProps {
   settings: WorkshopSettings;
   setSettings: (s: WorkshopSettings) => void;
-  currentTheme: 'dark' | 'pastel';
-  setCurrentTheme: (t: 'dark' | 'pastel') => void;
+  currentTheme: Theme;
+  setCurrentTheme: (t: Theme) => void;
   onBackup: () => void;
   onImportData: (content: string) => void;
   isBackuping: boolean;
@@ -28,9 +29,10 @@ interface ConfigPageProps {
 }
 
 // Prévia fiel aos tokens de src/styles-tokens.css (--bg-app, --surface-1, --border, --accent) de cada tema.
-const THEME_OPTIONS: { id: 'dark' | 'pastel'; name: string; text: string; bg: string; surface: string; border: string; accent: string }[] = [
+const THEME_OPTIONS: { id: Theme; name: string; text: string; bg: string; surface: string; border: string; accent: string }[] = [
   { id: 'dark', name: 'Escuro', text: 'Fundo escuro com detalhes em dourado. Bom para pouca luz.', bg: '#0E0F12', surface: '#17181C', border: '#33353D', accent: '#D4A514' },
   { id: 'pastel', name: 'Pastel (claro)', text: 'Fundo claro com detalhes em azul de macacão. Bom para ambientes bem iluminados.', bg: '#F2F3F4', surface: '#FFFFFF', border: '#D4D9DE', accent: '#2B4A72' },
+  { id: 'neobrutal', name: 'Neobrutalismo (claro)', text: 'Bordas grossas, sombras duras, cores vivas e o menu na parte de cima. Bom para quem quer tudo bem marcado.', bg: '#F2F3F4', surface: '#FFFFFF', border: '#161A1F', accent: '#2B4A72' },
 ];
 
 // Seções do modo nuvem (Usuários, Aparelhos, Cópias de recuperação): import preguiçoso, o modo arquivo nunca carrega `src/auth`.

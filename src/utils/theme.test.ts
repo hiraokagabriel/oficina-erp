@@ -1,11 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { parseTheme, readStoredTheme, writeStoredTheme, THEME_STORAGE_KEY, readUserTheme, writeUserTheme, userThemeKey } from './theme';
+import { parseTheme, THEME_ATTRS, readStoredTheme, writeStoredTheme, THEME_STORAGE_KEY, readUserTheme, writeUserTheme, userThemeKey } from './theme';
 
 describe('tema salvo', () => {
-  it('só aceita dark e pastel; o resto vira dark', () => {
+  it('só aceita dark, pastel e neobrutal; o resto vira dark', () => {
     expect(parseTheme('pastel')).toBe('pastel');
+    expect(parseTheme('neobrutal')).toBe('neobrutal');
     expect(parseTheme('dark')).toBe('dark');
     for (const v of [null, undefined, '', 'Pastel', 'light', 42, {}]) expect(parseTheme(v)).toBe('dark');
+  });
+  it('neobrutal é a pele neobrutal sobre o claro; os outros não levam pele', () => {
+    expect(THEME_ATTRS.neobrutal).toEqual({ theme: 'pastel', skin: 'neobrutal' });
+    expect(THEME_ATTRS.pastel.skin).toBeNull();
+    expect(THEME_ATTRS.dark).toEqual({ theme: 'dark', skin: null });
   });
   it('lê a chave oficina.theme', () => {
     const store = { getItem: (k: string) => (k === THEME_STORAGE_KEY ? 'pastel' : null) };

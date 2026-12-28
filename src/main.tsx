@@ -69,6 +69,9 @@ import "./styles-contrast.css";
 // PERFORMANCE: keyframes antes embutidos em <style> nos componentes
 import "./styles-perf.css";
 
+// TEMA NEOBRUTALISMO (pele sobre o claro; só vale com data-skin="neobrutal")
+import "./styles-neobrutal.css";
+
 // Arquivo solto fora da área de fotos não pode fazer o WebView navegar até ele.
 installFileDropGuard();
 

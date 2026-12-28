@@ -72,9 +72,11 @@ async function reset() {
   console.log('reset ok')
 }
 
-async function migrate() {
+// Sem arquivo, reaplica tudo (só serve depois do reset); num banco já migrado, informe o arquivo novo.
+async function migrate(only) {
   const dir = resolve(root, 'supabase/migrations')
-  const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()
+  const files = readdirSync(dir).filter((f) => f.endsWith('.sql') && (!only || f === only)).sort()
+  if (!files.length) { console.error('migração não encontrada:', only); process.exit(1) }
   for (const f of files) {
     const text = readFileSync(resolve(dir, f), 'utf8')
     try {
@@ -128,7 +130,7 @@ const cmd = process.argv[2] || 'all'
 try {
   sql = postgres(url, { max: 1, onnotice: () => {}, connect_timeout: 30 })
   if (cmd === 'reset') await reset()
-  else if (cmd === 'migrate') await migrate()
+  else if (cmd === 'migrate') await migrate(process.argv[3])
   else if (cmd === 'test') await tests()
   else { await reset(); await migrate(); await tests() }
 } catch (e) {

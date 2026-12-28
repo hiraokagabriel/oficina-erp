@@ -1,7 +1,7 @@
 ---
 name: ux-designer
 description: Use para auditar e desenhar a experiência (UI/UX) do oficina-erp pensando em quem tem pouca familiaridade digital, com o olhar de um líder experiente em design, design automotivo e design de oficinas (nessa ordem de peso): fluxos, textos, hierarquia visual, estados vazios e de erro, sistema visual (tokens, tipografia, cores, ícones) e proposta de repaginação por tela. Só lê o código e a tela; devolve diagnóstico e especificação, não edita.
-model: opus
+model: claude-opus-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Skill
 ---

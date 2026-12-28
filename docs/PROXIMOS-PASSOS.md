@@ -35,6 +35,7 @@ Desde 2026-11-18 a oficina usa o modo nuvem (versão 0.3.0) com dados reais: pro
 | Etapa | Item | Por que nesta posição |
 |---|---|---|
 | 1 | **E. Segurança** (senha do banco, TOTP do Dono, plano Pro) | Decisão do dono: feito primeiro. Os dados reais já estão na nuvem; a senha do banco passou pela conversa; o resto do plano mexe em dinheiro e dados de cliente e precisa da base protegida. Não depende de nada. |
+| 1b | **H. O carro na OS** (etapas, queixa e laudo, aprovação, retorno): `docs/PLANO-ONDA1.md` | Proposta de 2026-12-28, aguarda aprovação para implementar. F, G e os indicadores dependem desses registros. |
 | 2 | **C0. Custo em 100% das peças** + **D1. Claude lê a nota do fornecedor** | O custo é pré-requisito do markup (C) e da calibração. Hoje só 80 peças têm custo em 377 OS do padrão atual. Ler a nota do fornecedor é o jeito de lançar custo sem digitar, por isso D1 vem junto. D1 também monta a função `ia` (chave da Anthropic, limite diário), reaproveitada por D2, D3 e D4. |
 | 3 | **C. Markup por faixa, diagnóstico, insumos, garantia, indicadores** | Depende do custo lançado (etapa 2). Antes de mudar preço, a tabela é simulada nas OS reais. É o maior ganho de lucro direto (estimativa do consultor técnico: +4 a 8% sobre o faturamento). |
 | 4 | **B Fase 1. Sistemas e base de serviços** + **D2. Claude padroniza o catálogo** | A base de serviços e os ~14 sistemas organizam o orçamento e o catálogo; o catálogo padronizado (523 descrições para ~150) é feito pelo D2 uma vez. F, G e as Fases 2 e 3 de B dependem dos sistemas. Fica depois de C porque C não precisa dela e dá retorno antes. |
@@ -152,12 +153,14 @@ Mais: linha de **insumos** de 3% da mão de obra (mínimo R$ 20, máximo R$ 80);
 ### Objetivo
 
 - C0: custo informado em 100% das peças das OS novas (medido pela aba Margem do Financeiro).
-- C: preço sugerido de toda peça com custo pela tabela de faixas; diagnóstico e insumos lançados automaticamente; garantia de 6 meses ou 10.000 km impressa; painel de indicadores no Financeiro. Meta do consultor: +4 a 8% de lucro sobre o faturamento, conferido comparando 3 meses antes e 3 meses depois.
+- C: preço sugerido de toda peça com custo pela tabela de faixas; diagnóstico e insumos lançados automaticamente; garantia de 90 dias ou 10.000 km (defeitos de fábrica) impressa; painel de indicadores no Financeiro. Meta do consultor: +4 a 8% de lucro sobre o faturamento, conferido comparando 3 meses antes e 3 meses depois.
 
 ### Decisões do dono
 
 - 2026-11-18: leu o equilíbrio proposto (tabela, insumos, diagnóstico, peça do cliente × 1,3, garantia 6 meses/10.000 km, indicadores) e disse que **está bom**.
 - 2026-11-18: pré-requisito é o custo em 100% das peças; depois, simular a tabela nas OS reais antes de mudar preços.
+- 2026-12-28: garantia de **90 dias ou 10.000 km para defeitos de fábrica**. Substitui os 6 meses ou 10.000 km em todo este item. Texto a confirmar com advogado ou contador (ver `docs/PLANO-ONDA1.md`).
+- 2026-12-28: quem compra a peça anota o preço; o lançamento no sistema é sempre da parte administrativa, nunca do Mecânico. A Recepção também lança e vê custo (substitui o "só o Dono" de 18/11 neste item e no D1; rodada própria, ainda não implementada).
 
 ### Método de implementação
 
@@ -187,7 +190,7 @@ Mais: linha de **insumos** de 3% da mão de obra (mínimo R$ 20, máximo R$ 80);
 - Funções de dinheiro: o total da OS continua calculado por `calculateFinancials` (`src/utils/helpers.ts`, reexportado em `serverEntry.ts` para a função `money`); as linhas novas são itens comuns com preço, então o total não muda de regra.
 
 **Rodada C5. Garantia e textos do orçamento** (`dev`; impressão com snapshots)
-- `src/utils/warranty.ts`: garantia de 6 meses ou 10.000 km (o que vier primeiro) na peça fornecida pela oficina; 90 dias legais no serviço; sem garantia na peça do cliente. Atualizar `printOS.ts`, `printServiceSummary.ts`, `serviceSummary.ts` e os snapshots.
+- `src/utils/warranty.ts`: garantia de 90 dias ou 10.000 km para defeitos de fábrica na peça fornecida pela oficina, sem prejuízo da garantia legal; 90 dias legais no serviço; sem garantia na peça do cliente. Atualizar `printOS.ts`, `printServiceSummary.ts`, `serviceSummary.ts` e os snapshots.
 - Validade do orçamento de 10 dias impressa (aviso legal do CDC).
 
 **Rodada C6. Indicadores** (`dev`; `ui-dev` para o visual; `verificador`)
@@ -205,7 +208,7 @@ Impacto: C2 a C6 são tela e lógica (site na hora, instalador nos PCs); nenhuma
 
 ### Resultado esperado
 
-Ao lançar o custo de uma peça, o programa já sugere o preço certo pela faixa; diagnóstico e insumos entram sozinhos; o orçamento sai com garantia de 6 meses/10.000 km; o dono vê no Financeiro quanto das peças tem custo e qual o markup real do mês.
+Ao lançar o custo de uma peça, o programa já sugere o preço certo pela faixa; diagnóstico e insumos entram sozinhos; o orçamento sai com garantia de 90 dias/10.000 km; o dono vê no Financeiro quanto das peças tem custo e qual o markup real do mês.
 
 ### Pendências / perguntas abertas
 
@@ -304,7 +307,7 @@ O dono fotografa a nota do fornecedor e as peças entram na OS com o custo; o ca
 ### Pendências / perguntas abertas
 
 - Conta e chave da API da Anthropic do dono (antes da rodada D0).
-- Modelo: Opus 5.5, Sonnet 5.5 ou Haiku 5.5 (decisão do dono; pode ser um por uso).
+- Modelo: Opus 5.6, Sonnet 5.6 ou Haiku 5.5 (decisão do dono; pode ser um por uso).
 - Limite diário: quantas leituras por dia.
 - ~~Quem usa D1~~: **só o Dono** (decisão do dono, 2026-11-18).
 
@@ -639,6 +642,7 @@ Ideia (pedido do dono, 2026-11-18): uma **aba "Notificações" no app** com a li
 
 - 2026-11-18: ideia **aprovada**, com a aba "Notificações" (pedido do dono).
 - Tipos e prazos propostos na aprovação (configuráveis por tipo): pós-serviço 2 dias com pedido de avaliação no Google; revisão por km ou 6 meses pelo histórico; pendência "Cliente não quis" de 30 a 60 dias.
+- 2026-12-28: os prazos do pós-serviço são os do Manual de Processos e **substituem os 2 dias** (inclusive em G1): freios, suspensão e direção, ligação em 3 dias; injeção e diagnóstico de falha, ligação em 7; mecânica geral e terceirizado, mensagem em 7; troca de óleo, lembrete perto da próxima troca; item recusado, mensagem em 30. O tipo depende da categoria de serviço (B Fase 1).
 - WhatsApp por `wa.me`, sem robô e sem custo; marcar enviado/adiar/ignorar; só para quem autorizou (consentimento LGPD registrado).
 
 ### Método de implementação

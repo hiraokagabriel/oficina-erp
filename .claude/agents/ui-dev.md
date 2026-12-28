@@ -1,7 +1,7 @@
 ---
 name: ui-dev
 description: Use para implementar a repaginação visual e de usabilidade do oficina-erp a partir de uma especificação do ux-designer: tokens, CSS, componentes visuais, textos de interface, estados vazios, tooltips e ícones. Mantém a funcionalidade e a lógica intactas. Edita código.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 ---
 

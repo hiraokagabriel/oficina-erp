@@ -85,20 +85,20 @@ Skills de apoio: `superpowers:brainstorming` (features novas), `superpowers:syst
 
 ## Hierarquia de agentes
 
-A sessão principal roda no **Sonnet** e orquestra (planeja, delega, verifica, commita). Os agentes em `.claude/agents/` têm modelo e `effort: medium` fixados no cabeçalho:
+A sessão principal roda no **Sonnet 5.6** e orquestra (planeja, delega, verifica, commita). Os agentes em `.claude/agents/` têm modelo e `effort: medium` fixados no cabeçalho:
 
 | Agente | Modelo | Edita? | Quando |
 |---|---|---|---|
 | `scout` | Haiku | não | Buscas ("onde está X"), perguntas rápidas, `git status/log/diff`, rodar build e testes e relatar a saída. |
-| `dev` | Sonnet | sim | Implementar, refatorar, arquivos novos, testes, bug localizado em 1 ou 2 arquivos. |
-| `verificador` | Sonnet | só o harness em `%TEMP%` | Verificação no navegador (Playwright + Edge, banco sintético), contraste, 800 px, regressões, testes em vários fusos. Relata defeitos, não corrige. |
-| `arquiteto` | Opus | não | Bug obscuro ou em vários arquivos, mudança de schema ou formato do banco, plano de feature grande. |
-| `revisor` | Opus | não | Revisão do diff antes de commit ou push: correção, risco ao banco salvo, compatibilidade entre PCs, `any`, testes faltando. |
-| `gerente` | Sonnet | só `docs/` | Controle de produção: backlog em rodadas, quadro em `docs/PRODUCAO.md`, portões de qualidade de cada rodada, pendências do dono. Não implementa nem aciona outros agentes. |
-| `entregador` | Sonnet | só `docs/` e versões | Entrega: versão, notas em `docs/VERSOES.md`, build do instalador Tauri, checklist, atualização dos PCs no mesmo dia e reversão. |
-| `ux-designer` | Opus | não | Repaginação: auditoria de UX para usuário pouco letrado digitalmente, sistema visual (tokens, tipografia, ícones) e plano de rodadas por tela. |
-| `ui-dev` | Sonnet | sim | Implementa a repaginação (tokens, CSS, componentes visuais, textos) sem mexer em lógica, serviços ou schema. |
-| `ux-revisor` | Sonnet | só o harness em `%TEMP%` | Revisa a interface como novato no navegador (tarefas, cliques, textos, contraste, 800 px, regressão) com capturas. Relata, não corrige. |
+| `dev` | Sonnet 5.6 | sim | Implementar, refatorar, arquivos novos, testes, bug localizado em 1 ou 2 arquivos. |
+| `verificador` | Sonnet 5.6 | só o harness em `%TEMP%` | Verificação no navegador (Playwright + Edge, banco sintético), contraste, 800 px, regressões, testes em vários fusos. Relata defeitos, não corrige. |
+| `arquiteto` | Opus 5.6 | não | Bug obscuro ou em vários arquivos, mudança de schema ou formato do banco, plano de feature grande. |
+| `revisor` | Opus 5.6 | não | Revisão do diff antes de commit ou push: correção, risco ao banco salvo, compatibilidade entre PCs, `any`, testes faltando. |
+| `gerente` | Sonnet 5.6 | só `docs/` | Controle de produção: backlog em rodadas, quadro em `docs/PRODUCAO.md`, portões de qualidade de cada rodada, pendências do dono. Não implementa nem aciona outros agentes. |
+| `entregador` | Sonnet 5.6 | só `docs/` e versões | Entrega: versão, notas em `docs/VERSOES.md`, build do instalador Tauri, checklist, atualização dos PCs no mesmo dia e reversão. |
+| `ux-designer` | Opus 5.6 | não | Repaginação: auditoria de UX para usuário pouco letrado digitalmente, sistema visual (tokens, tipografia, ícones) e plano de rodadas por tela. |
+| `ui-dev` | Sonnet 5.6 | sim | Implementa a repaginação (tokens, CSS, componentes visuais, textos) sem mexer em lógica, serviços ou schema. |
+| `ux-revisor` | Sonnet 5.6 | só o harness em `%TEMP%` | Revisa a interface como novato no navegador (tarefas, cliques, textos, contraste, 800 px, regressão) com capturas. Relata, não corrige. |
 
 Fluxo por tipo de tarefa:
 

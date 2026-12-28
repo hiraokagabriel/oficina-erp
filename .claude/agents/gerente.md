@@ -1,7 +1,7 @@
 ---
 name: gerente
 description: Use para controlar o processo de produção do oficina-erp: transformar um pedido do dono em backlog de rodadas, manter o quadro de andamento em docs/PRODUCAO.md, checar os portões de qualidade de cada rodada (build, testes, verificação no navegador, revisão) e dizer o que falta para liberar. Edita só docs/. Não implementa código.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---

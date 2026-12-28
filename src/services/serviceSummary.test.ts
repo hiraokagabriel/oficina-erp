@@ -126,7 +126,7 @@ describe('buildServiceSummary - conteúdo', () => {
     ]);
     expect(s.items.parts).toEqual([{ description: 'Pastilha', price: 20000, warranty: true }]);
     expect(s.warranty.days).toBe(90);
-    expect(s.warranty.text).toContain('90 (noventa) dias');
+    expect(s.warranty.text).toContain('90 (noventa) dias ou 10.000 km para defeitos de fábrica, sem prejuízo da garantia legal');
     expect(s.warranty.hasWarrantyItems).toBe(true);
   });
 

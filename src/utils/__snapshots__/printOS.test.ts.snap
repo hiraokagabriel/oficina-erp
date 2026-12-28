@@ -341,7 +341,7 @@ exports[`buildPrintOSHtml: dados normais > HTML da via do cliente (peças com ca
 
         <div class="terms-clause">
           <h3>4. GARANTIA DOS SERVIÇOS</h3>
-          <p>Os serviços prestados possuem garantia de <strong>90 (noventa) dias</strong> a partir da data de entrega do veículo, conforme o Código de Defesa do Consumidor (Lei n.º 8.078/1990). A garantia cobre exclusivamente os serviços executados e peças fornecidas pela oficina, ficando excluídos danos causados por mau uso, acidentes, modificações externas ou falta de manutenção pelo cliente.</p>
+          <p>Os serviços prestados possuem garantia de <strong>90 (noventa) dias ou 10.000 km</strong> para defeitos de fábrica, contados da data de entrega do veículo, sem prejuízo da garantia legal prevista no Código de Defesa do Consumidor (Lei n.º 8.078/1990). A garantia cobre exclusivamente os serviços executados e peças fornecidas pela oficina, ficando excluídos danos causados por mau uso, acidentes, modificações externas ou falta de manutenção pelo cliente.</p>
         </div>
 
         <div class="terms-clause">
@@ -994,7 +994,7 @@ exports[`buildPrintOSHtml: dados normais > HTML sem categorias e sem observaçõ
 
         <div class="terms-clause">
           <h3>4. GARANTIA DOS SERVIÇOS</h3>
-          <p>Os serviços prestados possuem garantia de <strong>90 (noventa) dias</strong> a partir da data de entrega do veículo, conforme o Código de Defesa do Consumidor (Lei n.º 8.078/1990). A garantia cobre exclusivamente os serviços executados e peças fornecidas pela oficina, ficando excluídos danos causados por mau uso, acidentes, modificações externas ou falta de manutenção pelo cliente.</p>
+          <p>Os serviços prestados possuem garantia de <strong>90 (noventa) dias ou 10.000 km</strong> para defeitos de fábrica, contados da data de entrega do veículo, sem prejuízo da garantia legal prevista no Código de Defesa do Consumidor (Lei n.º 8.078/1990). A garantia cobre exclusivamente os serviços executados e peças fornecidas pela oficina, ficando excluídos danos causados por mau uso, acidentes, modificações externas ou falta de manutenção pelo cliente.</p>
         </div>
 
         <div class="terms-clause">

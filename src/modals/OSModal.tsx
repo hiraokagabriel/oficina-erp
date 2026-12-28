@@ -1085,7 +1085,7 @@ export const OSModal: React.FC<OSModalProps> = ({
           <div className="form-group">
             <label className="form-label" htmlFor="os-public-notes">Observações da OS (visíveis na impressão) <span className="osm-opt">(opcional)</span></label>
             <textarea id="os-public-notes" className="form-input form-textarea" value={publicNotes} onChange={e => setPublicNotes(e.target.value)}
-              placeholder="Ex: Garantia de 3 meses, detalhes técnicos, peças trazidas pelo cliente..." style={{ minHeight: 60 }} />
+              placeholder="Ex: detalhes técnicos, peças trazidas pelo cliente..." style={{ minHeight: 60 }} />
           </div>
         </section>
 

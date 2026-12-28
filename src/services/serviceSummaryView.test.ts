@@ -43,7 +43,7 @@ describe('serviceSummaryView', () => {
   });
 
   it('detalhe do item: garantia só se cobrado', () => {
-    expect(itemDetailText({ description: 'a', price: 1000, warranty: true }, 90)).toContain('Garantia de 90 dias');
+    expect(itemDetailText({ description: 'a', price: 1000, warranty: true }, 90)).toContain('Garantia de 90 dias ou 10.000 km para defeitos de fábrica, sem prejuízo da garantia legal.');
     expect(itemDetailText({ description: 'a', price: 0, warranty: false }, 90)).toContain('sem garantia');
   });
 

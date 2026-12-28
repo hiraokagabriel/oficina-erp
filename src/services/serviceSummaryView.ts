@@ -1,6 +1,7 @@
 import { WorkOrder, migrateChecklist } from '../types';
 import { ServiceSummaryInspectionItem, ServiceSummaryItem, ServiceSummaryOptions } from './serviceSummary';
 import { Money } from '../utils/helpers';
+import { WARRANTY_KM_TEXT, WARRANTY_LEGAL_TEXT } from '../utils/warranty';
 
 // Textos e escolhas do "Resumo do serviço": puro, usado pela impressão e pelo Modo cliente.
 
@@ -43,7 +44,7 @@ export const sumItems = (items: ServiceSummaryItem[]): number => items.reduce((a
 /** Texto do detalhe de um item expandido no Modo cliente. */
 export const itemDetailText = (item: ServiceSummaryItem, warrantyDays: number): string =>
   item.price > 0
-    ? `Valor: ${Money.format(item.price)}. Garantia de ${warrantyDays} dias.`
+    ? `Valor: ${Money.format(item.price)}. Garantia de ${warrantyDays} dias ou ${WARRANTY_KM_TEXT} para defeitos de fábrica, ${WARRANTY_LEGAL_TEXT}.`
     : 'Sem cobrança neste item, por isso sem garantia.';
 
 /** Rótulo do restante: "Restante a pagar" ou, quando quitado, "Nada a pagar". */

@@ -1,6 +1,6 @@
 import { WorkOrder, WorkshopSettings, STATUS_LABELS, PartCategory, PART_CATEGORY_META } from '../types';
 import { formatExpectedDate } from '../services/schedule';
-import { WARRANTY_TERM_TEXT } from './warranty';
+import { WARRANTY_LEGAL_TEXT, WARRANTY_TERM_TEXT } from './warranty';
 import { escapeHtml } from './html';
 import { normalizeLogoText } from './logo';
 import { sanitizeFilePart } from './fileName';
@@ -194,7 +194,7 @@ export function buildPrintOSHtml(data: WorkOrder, settings: WorkshopSettings, va
 
         <div class="terms-clause">
           <h3>4. GARANTIA DOS SERVIÇOS</h3>
-          <p>Os serviços prestados possuem garantia de <strong>${WARRANTY_TERM_TEXT}</strong> a partir da data de entrega do veículo, conforme o Código de Defesa do Consumidor (Lei n.º 8.078/1990). A garantia cobre exclusivamente os serviços executados e peças fornecidas pela oficina, ficando excluídos danos causados por mau uso, acidentes, modificações externas ou falta de manutenção pelo cliente.</p>
+          <p>Os serviços prestados possuem garantia de <strong>${WARRANTY_TERM_TEXT}</strong> para defeitos de fábrica, contados da data de entrega do veículo, ${WARRANTY_LEGAL_TEXT} prevista no Código de Defesa do Consumidor (Lei n.º 8.078/1990). A garantia cobre exclusivamente os serviços executados e peças fornecidas pela oficina, ficando excluídos danos causados por mau uso, acidentes, modificações externas ou falta de manutenção pelo cliente.</p>
         </div>
 
         <div class="terms-clause">

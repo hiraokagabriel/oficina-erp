@@ -86,7 +86,7 @@ describe('buildPrintServiceSummaryHtml', () => {
   });
 
   it('garantia só quando há item cobrado; item sem cobrança marcado', () => {
-    expect(html(makeOS())).toContain('90 (noventa) dias');
+    expect(html(makeOS())).toContain('90 (noventa) dias ou 10.000 km');
     expect(html(makeOS())).toContain('sem cobrança');
     const zero = html(makeOS({ parts: [], services: [{ id: 'z', description: 'Cortesia', price: 0 }], total: 0, advances: [] }));
     expect(zero).not.toContain('Garantia de');

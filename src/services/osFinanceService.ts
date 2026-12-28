@@ -2,6 +2,7 @@ import { InstallmentConfig, LedgerEntry, OSStatus, WorkOrder } from '../types';
 import { generateId } from '../utils/helpers';
 import { addMonths, formatDateOnly, parseDateFlexible, parseDateOnly } from '../utils/dates';
 import { getRemainingAmount, sumAdvances } from './osRemaining';
+import { stageReset } from './osStage';
 import { canUndoDebitPayment, isDebitPaid, toLocalDay } from './expenseStatus';
 import { BACKWARD_FROM_PAYMENT, getOSReceipt, planReceiveOS, planReopenOS } from './osFinanceGuards';
 
@@ -20,6 +21,7 @@ export const applyInstallmentToOS = (
   firstEntryId: string
 ): WorkOrder => ({
   ...os,
+  ...stageReset(os, 'AGUARDANDO_PAGAMENTO'),
   status: 'AGUARDANDO_PAGAMENTO' as OSStatus,
   financialId: firstEntryId,
   paymentMethod: 'INSTALLMENT',
@@ -65,6 +67,7 @@ export const buildInstallmentEntries = (
 // Reabre a OS (padrão EM_SERVICO; ou o status para onde o usuário arrastou) limpando os dados financeiros.
 export const reopenOS = (os: WorkOrder, target: OSStatus = 'EM_SERVICO'): WorkOrder => ({
   ...os,
+  ...stageReset(os, target),
   status: target,
   financialId: undefined,
   paymentMethod: undefined,
@@ -170,7 +173,9 @@ export const togglePayment = (
     }
 
     if (changed) {
-      newWorkOrders = workOrders.map(o => o.id === installmentOS.id ? { ...o, ...changed } : o);
+      newWorkOrders = workOrders.map(o => o.id === installmentOS.id
+        ? { ...o, ...changed, ...stageReset(o, changed?.status ?? o.status) }
+        : o);
     }
   } else {
     const linkedOS = workOrders.find(os => os.financialId === entryId);
@@ -220,7 +225,7 @@ export const statusChangeEffects = (
 
   // D7: arquivar uma OS finalizada só muda o status (receitas, financialId e paymentDate ficam).
   if (isLeavingFinalized && newStatus === 'ARQUIVADO' && hasReceipt) {
-    return { kind: 'update', updates: { status: newStatus } };
+    return { kind: 'update', updates: { status: newStatus, ...stageReset(os, newStatus) } };
   }
 
   // "Receber" numa OS parcelada com parcelas abertas não finaliza nem marca parcelas.
@@ -242,7 +247,7 @@ export const statusChangeEffects = (
       : { kind: 'blocked', message: plan.message };
   }
 
-  const updates: Partial<WorkOrder> = { status: newStatus };
+  const updates: Partial<WorkOrder> = { status: newStatus, ...stageReset(os, newStatus) };
   let settleEntry: { entryId: string; paymentDate: string } | undefined;
 
   if (isBecomingFinalized) {
@@ -269,6 +274,7 @@ export const statusChangeEffects = (
 // `entryId` ausente = restante 0 (adiantamentos cobriram o total): a OS fecha sem lançamento.
 export const markOSFinalized = (os: WorkOrder, entryId: string | undefined, paymentDate: string): WorkOrder => ({
   ...os,
+  ...stageReset(os, 'FINALIZADO'),
   status: 'FINALIZADO' as OSStatus,
   financialId: entryId,
   paymentDate: paymentDate,

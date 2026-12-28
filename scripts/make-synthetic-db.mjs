@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Gera um banco SINTÉTICO (nomes, telefones e placas falsos) para testar a importação para a nuvem.
-// Uso: node scripts/make-synthetic-db.mjs <pasta> [--versao 3|5] [--os N] [--fotos]
+// Uso: node scripts/make-synthetic-db.mjs <pasta> [--versao 3|5|6] [--os N] [--fotos]
 // Nunca sobrescreve: recusa pasta que já tenha database.json. Recusa C:\OficinaData e a pasta sincronizada
 // informada em OFICINA_PASTA_SINCRONIZADA (lista separada por ";"). Determinístico (semente fixa).
 // Zero dependência: só `node:fs` e `node:path`.
@@ -20,7 +20,7 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--versao') {
     version = Number(args[++i]);
-    if (version !== 3 && version !== 5) die('--versao aceita só 3 ou 5.');
+    if (version !== 3 && version !== 5 && version !== 6) die('--versao aceita só 3, 5 ou 6.');
   } else if (a === '--os') {
     osCount = Number(args[++i]);
     if (!Number.isInteger(osCount) || osCount < 8 || osCount > 5000) die('--os deve ser um inteiro de 8 a 5000.');
@@ -29,8 +29,8 @@ for (let i = 0; i < args.length; i++) {
   else if (folderArg === null) folderArg = a;
   else die('só uma pasta de destino.');
 }
-if (!folderArg) die('uso: node scripts/make-synthetic-db.mjs <pasta> [--versao 3|5] [--os N] [--fotos]');
-if (withPhotos && version !== 5) die('--fotos exige --versao 5 (fotos são do schema v5).');
+if (!folderArg) die('uso: node scripts/make-synthetic-db.mjs <pasta> [--versao 3|5|6] [--os N] [--fotos]');
+if (withPhotos && version < 5) die('--fotos exige --versao 5 ou 6 (fotos são do schema v5).');
 
 // ---------- trava de caminho ----------
 

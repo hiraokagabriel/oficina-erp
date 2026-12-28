@@ -396,7 +396,8 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T/
 
 /** Forma da OS que vem do cliente (`base`/`opened`): itens, campos escalares, `createdAt` ISO e ids de foto. 400 se não bate. */
-function checkOSShape(os: WorkOrder): void {
+/** `strict` (só a OS editada): confere também os valores dos campos financeiros da 1ª onda. */
+function checkOSShape(os: WorkOrder, strict = false): void {
   const bad = (): never => reject(400, 'dados_invalidos', 'OS inválida.')
   for (const list of [os.parts, os.services]) {
     if (!Array.isArray(list)) bad()
@@ -418,6 +419,28 @@ function checkOSShape(os: WorkOrder): void {
     // Mesma regra de `isValidPhotoId` (src/services/photos.ts): id vira nome de arquivo no Storage.
     for (const ph of os.photos) if (!isObj(ph) || typeof ph.id !== 'string' || !ID_RE.test(ph.id) || typeof ph.createdAt !== 'string') bad()
   }
+  // Campos da 1ª onda. Etapa e laudo aceitam o mesmo que o SQL aceita do Mecânico (null, '' ou objeto de textos):
+  // ser mais rígido aqui travaria o salvar de uma OS que o banco já aceitou.
+  const textObj = (v: unknown): boolean =>
+    v === undefined || v === null || v === '' || (isObj(v) && Object.values(v).every(optStr))
+  if (!textObj(os.stage) || !textObj(os.diagnosis)) bad()
+  if (!optStr(os.complaint) || !optStr(os.deliveredAt) || !optStr(os.quoteSentAt)) bad()
+  const ret: unknown = os.returnOf
+  if (ret !== undefined && ret !== null && ret !== '' && (!isObj(ret) || typeof ret.osId !== 'string')) bad()
+  for (const list of [os.approvals, os.declinedItems] as unknown[]) {
+    if (list === undefined || list === null) continue
+    if (!Array.isArray(list) || list.length > 200) bad()
+    else for (const x of list) if (!isObj(x) || typeof x.id !== 'string') bad()
+  }
+  if (!strict) return
+  if (os.returnOf && !Number.isSafeInteger(os.returnOf.osNumber)) bad()
+  for (const d of (os.declinedItems ?? []) as unknown as Record<string, unknown>[]) {
+    if (d.cost !== undefined || !Number.isSafeInteger(d.price)) bad()
+  }
+  for (const a of (os.approvals ?? []) as unknown as Record<string, unknown>[]) {
+    if (!Number.isSafeInteger(a.total) || !Array.isArray(a.items)) bad()
+    for (const it of a.items as unknown[]) if (!isObj(it) || it.cost !== undefined || !Number.isSafeInteger(it.price)) bad()
+  }
 }
 
 function parseDrafts(v: unknown): OSAdvanceDraft[] | undefined {
@@ -438,7 +461,7 @@ const KEEP_FROM_CURRENT = ['status', 'financialId', 'paymentDate', 'paymentMetho
 function planSave(c: Ctx): Plan {
   const p = c.req.payload
   const edited = pure(asRecord(p.base)) as unknown as WorkOrder
-  checkOSShape(edited)
+  checkOSShape(edited, true)
   checkItemPrices(edited)
   // Limite de "adiantamento futuro" e datas: o dia da OFICINA (já dentro do fuso dela), não o `today` do aparelho.
   const today = formatDateOnly(new Date(c.now))

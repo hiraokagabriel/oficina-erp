@@ -63,7 +63,7 @@ async function seeded() {
 }
 
 describe('runDailyExport', () => {
-  it('gera v5 que passa por parseDatabase + migrate sem mudar, com os dados do servidor', async () => {
+  it('gera a versão atual, que passa por parseDatabase + migrate sem mudar, com os dados do servidor', async () => {
     const { deps, saved, marks } = await seeded();
     const r = await runDailyExport(deps);
     expect(r).toMatchObject({ status: 'ok', drive: 'nao_configurado', skippedOrders: [] });
@@ -71,7 +71,7 @@ describe('runDailyExport', () => {
     const db = parseDatabase(saved[0], SETTINGS);
     const m = migrate(db);
     expect(m.changed).toBe(false);
-    expect(m.db.meta?.schemaVersion).toBe(5);
+    expect(m.db.meta?.schemaVersion).toBe(6);
     expect(db.meta).toMatchObject({ revision: 'rev-1', savedBy: 'PC-A', savedAt: NOW });
     expect(db.workOrders).toHaveLength(3);
     expect(db.ledger).toHaveLength(6);

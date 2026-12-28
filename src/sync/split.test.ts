@@ -30,7 +30,7 @@ describe('volta completa prepareForCloud -> split -> join -> exportV5', () => {
       expect(skippedOrders).toEqual([]);
       const out = exportV5(joined, OPTS);
       expect(noMeta(out)).toEqual(noMeta(prepared));
-      expect(out.meta).toEqual({ schemaVersion: 5, revision: 'rev-1', history: [], savedAt: OPTS.savedAt, savedBy: OPTS.savedBy });
+      expect(out.meta).toEqual({ schemaVersion: 6, revision: 'rev-1', history: [], savedAt: OPTS.savedAt, savedBy: OPTS.savedBy });
     });
   }
 
@@ -46,7 +46,7 @@ describe('volta completa prepareForCloud -> split -> join -> exportV5', () => {
     const parsed = parseDatabase(JSON.stringify(out), fallback);
     const r = migrate(parsed);
     expect(r.changed).toBe(false);
-    expect(r.from).toBe(5);
+    expect(r.from).toBe(6);
     expect(parsed).toEqual(out);
   });
 });

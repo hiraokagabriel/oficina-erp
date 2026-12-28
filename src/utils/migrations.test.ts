@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CURRENT_SCHEMA_VERSION, migrate, v1ToV2, v2ToV3, v3ToV4, v4ToV5, countUnresolvedLinks } from './migrations';
+import { CURRENT_SCHEMA_VERSION, migrate, v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6, countUnresolvedLinks } from './migrations';
 import { diffLocalChanges } from './conflictDiff';
 import type { DatabaseSchema } from '../types';
 
@@ -76,7 +76,7 @@ describe('migrate v0 -> v3', () => {
     const r = migrate(vazio);
     expect(r.changed).toBe(true);
     expect(r.db.ledger).toEqual([]);
-    expect(r.db.meta?.schemaVersion).toBe(5);
+    expect(r.db.meta?.schemaVersion).toBe(6);
     expect(r.db.appointments).toEqual([]);
     expect(r.db.auditLog).toEqual([]);
   });
@@ -85,7 +85,7 @@ describe('migrate v0 -> v3', () => {
     const input = v0();
     input.meta = { schemaVersion: 0, revision: 'r1', history: ['r0'], savedAt: 't', savedBy: 'PC' };
     const { db } = migrate(input);
-    expect(db.meta).toEqual({ schemaVersion: 5, revision: 'r1', history: ['r0'], savedAt: 't', savedBy: 'PC' });
+    expect(db.meta).toEqual({ schemaVersion: 6, revision: 'r1', history: ['r0'], savedAt: 't', savedBy: 'PC' });
   });
 });
 
@@ -322,17 +322,17 @@ describe('countUnresolvedLinks', () => {
   });
 });
 
-describe('pipeline completo (schema 5)', () => {
+describe('pipeline completo (schema 6)', () => {
   const meta = (v: number) => ({ schemaVersion: v, revision: 'r', history: [], savedAt: '', savedBy: '' });
 
-  it('CURRENT_SCHEMA_VERSION é 5', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(5);
+  it('CURRENT_SCHEMA_VERSION é 6', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(6);
   });
-  it('v0 -> v5 aplica todos os passos', () => {
+  it('v0 -> v6 aplica todos os passos', () => {
     const r = migrate(v0());
     expect(r.from).toBe(0);
     expect(r.changed).toBe(true);
-    expect(r.db.meta?.schemaVersion).toBe(5);
+    expect(r.db.meta?.schemaVersion).toBe(6);
     expect(r.db.auditLog).toEqual([]);
     expect(r.db.appointments).toEqual([]);
     expect(r.db.workOrders[0].paymentDate).toBe('2025-01-10'); // v0ToV1
@@ -348,11 +348,11 @@ describe('pipeline completo (schema 5)', () => {
     expect(os0(r.db).clientId).toBe('C1');
     expect(r.db.clients[0].vehicles[0].id).toBe('C1:v0');
   });
-  it('v1 -> v5 liga ids, acrescenta appointments e sobe a versão', () => {
+  it('v1 -> v6 liga ids, acrescenta appointments e sobe a versão', () => {
     const r = migrate({ ...dbV1(), meta: meta(1) });
     expect(r.from).toBe(1);
     expect(r.changed).toBe(true);
-    expect(r.db.meta?.schemaVersion).toBe(5);
+    expect(r.db.meta?.schemaVersion).toBe(6);
     expect(r.db.auditLog).toEqual([]);
     expect(r.db.appointments).toEqual([]);
     expect(os0(r.db).clientId).toBe('C1');
@@ -361,13 +361,13 @@ describe('pipeline completo (schema 5)', () => {
     expect(r.db.ledger).toEqual(dbV1().ledger);
     expect(os0(r.db).clientName).toBe('Maria');
   });
-  it('v2 -> v5: só acrescenta auditLog e sobe a versão; o resto fica idêntico', () => {
+  it('v2 -> v6: só acrescenta auditLog e sobe a versão; o resto fica idêntico', () => {
     const v2 = { ...v1ToV2(dbV1()), meta: meta(2) };
     const antes = JSON.stringify(v2);
     const r = migrate(v2);
     expect(r.changed).toBe(true);
     expect(r.from).toBe(2);
-    expect(r.db.meta).toEqual(meta(5));
+    expect(r.db.meta).toEqual(meta(6));
     expect(r.db.appointments).toEqual([]);
     expect(r.db.auditLog).toEqual([]);
     const { appointments: _a, auditLog: _l, meta: _m, ...resto } = r.db;
@@ -375,30 +375,30 @@ describe('pipeline completo (schema 5)', () => {
     expect(resto).toEqual(restoAntes);
     expect(JSON.stringify(v2)).toBe(antes); // pura
   });
-  it('v3 -> v5 só acrescenta auditLog e sobe a versão', () => {
+  it('v3 -> v6 só acrescenta auditLog e sobe a versão', () => {
     const v3 = { ...v2ToV3(v1ToV2(dbV1())), meta: meta(3) };
     const r = migrate(v3);
     expect(r.changed).toBe(true);
     expect(r.from).toBe(3);
-    expect(r.db.meta).toEqual(meta(5));
+    expect(r.db.meta).toEqual(meta(6));
     expect(r.db.auditLog).toEqual([]);
     const { auditLog: _l, meta: _m, ...resto } = r.db;
     const { meta: _m3, ...restoAntes } = v3;
     expect(resto).toEqual(restoAntes);
   });
-  it('v4 -> v5: só sobe a versão; dados idênticos', () => {
+  it('v4 -> v6: só sobe a versão; dados idênticos', () => {
     const v4 = { ...v3ToV4(v2ToV3(v1ToV2(dbV1()))), meta: meta(4) };
     const antes = JSON.stringify(v4);
     const r = migrate(v4);
     expect(r.changed).toBe(true);
     expect(r.from).toBe(4);
-    expect(r.db.meta).toEqual(meta(5));
+    expect(r.db.meta).toEqual(meta(6));
     const { meta: _m, ...resto } = r.db;
     const { meta: _m4, ...restoAntes } = v4;
     expect(resto).toEqual(restoAntes);
     expect(JSON.stringify(v4)).toBe(antes); // pura
   });
-  it('v5 volta inalterado, inclusive com photos', () => {
+  it('v5 -> v6: só sobe a versão; dados idênticos, inclusive photos', () => {
     const base = v3ToV4(v2ToV3(v1ToV2(dbV1())));
     const v5 = {
       ...base,
@@ -407,11 +407,30 @@ describe('pipeline completo (schema 5)', () => {
     };
     const antes = JSON.stringify(v5);
     const r = migrate(v5);
-    expect(r.changed).toBe(false);
+    expect(r.changed).toBe(true);
     expect(r.from).toBe(5);
-    expect(r.db).toBe(v5);
-    expect(JSON.stringify(r.db)).toBe(antes);
-    expect(r.db.workOrders[0].photos).toHaveLength(1);
+    expect(r.db.meta).toEqual(meta(6));
+    expect(v5ToV6(v5)).toBe(v5);
+    const { meta: _m, ...resto } = r.db;
+    const { meta: _m5, ...restoAntes } = v5;
+    expect(resto).toEqual(restoAntes);
+    expect(JSON.stringify(v5)).toBe(antes); // pura
+  });
+  it('v6 volta inalterado, com os campos da 1ª onda', () => {
+    const base = v3ToV4(v2ToV3(v1ToV2(dbV1())));
+    const v6 = {
+      ...base,
+      workOrders: base.workOrders.map((o, i) => (i === 0 ? {
+        ...o, complaint: 'Barulho', stage: null, diagnosis: { cause: 'Bucha' }, deliveredAt: '',
+        declinedItems: [{ id: 'd1', kind: 'part' as const, description: 'Filtro', price: 100, at: '2026-03-01T15:00:00.000Z' }],
+      } : o)),
+      settings: { ...base.settings, osFlow: true as const },
+      meta: meta(6),
+    };
+    const r = migrate(v6);
+    expect(r.changed).toBe(false);
+    expect(r.from).toBe(6);
+    expect(r.db).toBe(v6);
   });
   it('v4ToV5 é idempotente e migrate duas vezes dá o mesmo', () => {
     const v4 = { ...v3ToV4(v2ToV3(v1ToV2(dbV1()))), meta: meta(4) };
@@ -419,12 +438,12 @@ describe('pipeline completo (schema 5)', () => {
     const a = migrate(v4);
     expect(migrate(a.db).db).toEqual(a.db);
   });
-  it('versão futura (6) fica intacta', () => {
-    const fut = { ...dbV1(), meta: meta(6) };
+  it('versão futura (7) fica intacta', () => {
+    const fut = { ...dbV1(), meta: meta(7) };
     const antes = JSON.stringify(fut);
     const r = migrate(fut);
     expect(r.changed).toBe(false);
-    expect(r.from).toBe(6);
+    expect(r.from).toBe(7);
     expect(r.db).toBe(fut);
     expect(JSON.stringify(r.db)).toBe(antes);
     expect(os0(r.db).clientId).toBeUndefined();
@@ -568,10 +587,10 @@ describe('v3ToV4', () => {
   it('v3 -> v4 via migrate sobe a versão e converte', () => {
     const r = migrate(v3db({ workOrders: [osAdv()], ledger: [adv('EA', noon(2026, 2, 10))] }));
     expect(r.from).toBe(3);
-    expect(r.db.meta?.schemaVersion).toBe(5);
+    expect(r.db.meta?.schemaVersion).toBe(6);
     expect(getOS(r.db, 'WA').advances).toHaveLength(1);
   });
-  it('v0, v1 e v2 chegam à v5 com adiantamento convertido', () => {
+  it('v0, v1 e v2 chegam à v6 com adiantamento convertido', () => {
     const comAdv = (db: DatabaseSchema, v: number): DatabaseSchema => ({
       ...db,
       workOrders: [...db.workOrders, osAdv()] as DatabaseSchema['workOrders'],
@@ -580,13 +599,13 @@ describe('v3ToV4', () => {
     });
     for (const [base, v] of [[dbV1(), 0], [dbV1(), 1], [v1ToV2(dbV1()), 2]] as const) {
       const r = migrate(comAdv(base, v));
-      expect(r.db.meta?.schemaVersion).toBe(5);
+      expect(r.db.meta?.schemaVersion).toBe(6);
       expect(getOS(r.db, 'WA').advances).toEqual([{ id: 'WA:a0', amount: 3000, entryId: 'EA', date: noon(2026, 2, 10) }]);
       expect(r.db.auditLog).toEqual([]);
     }
   });
-  it('versão futura (6) abre intacta', () => {
-    const fut = v3db({ workOrders: [osAdv()], meta: { schemaVersion: 6, revision: 'r', history: [], savedAt: '', savedBy: '' } });
+  it('versão futura (7) abre intacta', () => {
+    const fut = v3db({ workOrders: [osAdv()], meta: { schemaVersion: 7, revision: 'r', history: [], savedAt: '', savedBy: '' } });
     const r = migrate(fut);
     expect(r.changed).toBe(false);
     expect(r.db).toBe(fut);

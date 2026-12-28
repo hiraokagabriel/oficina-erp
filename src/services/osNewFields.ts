@@ -1,0 +1,122 @@
+import type { OSDiagnosis, OSStageMark, OSStatus, WorkOrder } from '../types';
+import { mergeById, pick3, stable } from '../utils/merge3';
+
+// Fusão de 3 vias dos campos da 1ª onda (docs/PLANO-ONDA1.md): etapa, queixa, laudo, retorno, entrega, orçamento
+// enviado, aprovações e itens recusados. Pura. Regra comum: chave AUSENTE na edição = não mexeu (o app limpa gravando
+// '' ou null, nunca tirando a chave, e o servidor copia de volta a chave omitida).
+
+type Rec = Record<string, unknown>;
+
+/** Rótulos de conflito com mensagem própria (`conflictsMessage`): aqui não vale o "ficou o que você digitou". */
+export const STAGE_DROPPED = 'etapa descartada';
+export const DECLINED_REMOVED = 'item recusado retirado';
+
+const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
+const text = (v: unknown): unknown => v ?? '';
+const eq = (a: unknown, b: unknown): boolean => stable(a) === stable(b);
+
+/** Marca de etapa legível; '' / null / lixo = sem etapa. */
+const mark = (v: unknown): OSStageMark | null =>
+  isRec(v) && typeof v.status === 'string' && typeof v.id === 'string' ? (v as unknown as OSStageMark) : null;
+const sameMark = (a: OSStageMark | null, b: OSStageMark | null): boolean => a?.status === b?.status && a?.id === b?.id;
+
+/** A etapa anda junto do status: só vale a marca cujo `status` é o status que a OS vai ter depois da fusão. */
+function mergeStage(o: OSStageMark | null, e: OSStageMark | null | undefined, c: OSStageMark | null,
+  before: OSStatus, final: OSStatus): { val: OSStageMark | null; conflict: boolean; dropped: boolean } {
+  let val = c;
+  let conflict = false;
+  let dropped = false;
+  if (e !== undefined && !eq(o, e)) {
+    if (e) {
+      if (e.status === final) {
+        val = e;
+        conflict = !sameMark(o, c) && !sameMark(c, e) && (!c || c.status === final);
+      } else dropped = !sameMark(e, c); // o status que ficou é outro: a etapa marcada aqui não se aplica
+    } else if (!(c && c.status === final && o?.status !== final)) { // limpar a etapa velha não apaga a nova de outro aparelho
+      val = null;
+      conflict = !!c && c.status === final && !sameMark(o, c);
+    }
+  }
+  // Status mudou e a etapa que sobrou é do status antigo: sai, senão voltaria a valer quando a OS voltasse.
+  if (val && val.status !== final && final !== before) val = null;
+  return { val, conflict, dropped };
+}
+
+/** Objeto de textos fundido por subcampo. `meta` = carimbos (quem/quando), que nunca contam como conflito. */
+function mergeFields(o: Rec, e: Rec, c: Rec, meta: readonly string[]): { val: Rec | null; conflict: boolean } {
+  const out: Rec = {};
+  let conflict = false;
+  for (const k of new Set([...Object.keys(c), ...Object.keys(o), ...Object.keys(e)])) {
+    let val = c[k];
+    if (text(o[k]) !== text(e[k])) {
+      val = e[k];
+      if (!meta.includes(k) && text(c[k]) !== text(o[k]) && text(c[k]) !== text(e[k])) conflict = true;
+    }
+    if (val !== undefined) out[k] = val;
+  }
+  return { val: Object.values(out).some(v => text(v) !== '') ? out : null, conflict };
+}
+
+const rec = (v: unknown): Rec => (isRec(v) ? v : {});
+
+/**
+ * Aplica sobre `base` (que já traz os valores atuais) o que `edited` mudou em relação a `opened`.
+ * `finalStatus` = status que a OS vai ter. Devolve os rótulos dos campos em conflito (ficou o da edição).
+ */
+export function applyNewFields(
+  base: WorkOrder, opened: Partial<WorkOrder>, edited: Partial<WorkOrder>, current: WorkOrder, finalStatus: OSStatus,
+): string[] {
+  const conflicts: string[] = [];
+
+  const c = mark(current.stage);
+  const e = edited.stage === undefined ? undefined : mark(edited.stage);
+  const stage = mergeStage(mark(opened.stage), e, c, current.status, finalStatus);
+  if (!eq(stage.val, c)) base.stage = stage.val;
+  if (stage.conflict) conflicts.push('etapa');
+  if (stage.dropped) conflicts.push(STAGE_DROPPED);
+
+  // Textos simples.
+  const scalar = (k: 'complaint' | 'deliveredAt' | 'quoteSentAt', label: string): void => {
+    const v = edited[k];
+    if (v === undefined || text(opened[k]) === text(v)) return;
+    base[k] = v;
+    if (text(current[k]) !== text(opened[k]) && text(current[k]) !== text(v)) conflicts.push(label);
+  };
+  scalar('complaint', 'queixa');
+  scalar('deliveredAt', 'entrega');
+  scalar('quoteSentAt', 'envio do orçamento');
+
+  if (edited.diagnosis !== undefined && !eq(rec(opened.diagnosis), rec(edited.diagnosis))) {
+    const r = mergeFields(rec(opened.diagnosis), rec(edited.diagnosis), rec(current.diagnosis), ['by', 'at']);
+    base.diagnosis = r.val as OSDiagnosis | null;
+    if (r.conflict) conflicts.push('laudo');
+  }
+
+  const ret = edited.returnOf;
+  if (ret !== undefined && !eq(opened.returnOf || null, ret || null)) {
+    const cur = current.returnOf || null;
+    if (ret && cur && ret.osId === cur.osId) { // mesma OS de origem: causa e observação fundem separadas
+      const o = opened.returnOf && opened.returnOf.osId === ret.osId ? opened.returnOf : undefined;
+      const r = mergeFields(rec(o), rec(ret), rec(cur), []);
+      base.returnOf = r.val as unknown as WorkOrder['returnOf'];
+      if (r.conflict) conflicts.push('retorno');
+    } else {
+      const r = pick3(opened.returnOf || null, ret || null, cur);
+      base.returnOf = r.val;
+      if (r.conflict) conflicts.push('retorno');
+    }
+  }
+
+  // Listas por id: o que dois aparelhos acrescentam fica.
+  const list = <K extends 'approvals' | 'declinedItems'>(k: K, label: string): void => {
+    const v = edited[k];
+    if (v === undefined || eq(opened[k] ?? [], v)) return;
+    const r = mergeById<{ id: string }>(opened[k], v, current[k]);
+    base[k] = r.val as WorkOrder[K];
+    if (r.conflict) conflicts.push(label);
+  };
+  list('approvals', 'aprovações');
+  list('declinedItems', 'itens recusados');
+
+  return conflicts;
+}

@@ -14,8 +14,8 @@ const entry = resolve(here, 'serverEntry.ts');
 const ALLOWED = new Set([
   'services/serverEntry.ts',
   'services/osFinanceService.ts', 'services/osFinanceGuards.ts', 'services/advances.ts', 'services/advancesDraft.ts',
-  'services/osRemaining.ts', 'services/expenseStatus.ts', 'services/osSave.ts', 'services/osEditMerge.ts', 'services/photos.ts',
-  'utils/helpers.ts', 'utils/dates.ts', 'utils/migrations.ts', 'utils/links.ts', 'utils/itemIds.ts', 'utils/secrets.ts',
+  'services/osRemaining.ts', 'services/expenseStatus.ts', 'services/osSave.ts', 'services/osEditMerge.ts', 'services/osNewFields.ts', 'services/osStage.ts', 'services/photos.ts',
+  'utils/helpers.ts', 'utils/dates.ts', 'utils/migrations.ts', 'utils/links.ts', 'utils/itemIds.ts', 'utils/secrets.ts', 'utils/merge3.ts',
   'sync/split.ts', 'sync/types.ts',
   'types.ts',
 ]);

@@ -7,7 +7,7 @@ import { formatDateOnly, parseDateFlexible, parseDateOnly } from './dates';
 import { matchClientId, normalizeName, resolveCatalogItemId, resolveTechnicianId, resolveVehicleId } from './links';
 
 // Versão do formato do banco. Subir aqui e acrescentar um passo em STEPS.
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 export interface MigrationResult {
   db: DatabaseSchema;
@@ -188,8 +188,15 @@ export const countUnresolvedLinks = (db: DatabaseSchema): UnresolvedLinks => {
  */
 export const v4ToV5 = (db: DatabaseSchema): DatabaseSchema => db;
 
+/**
+ * v5 -> v6 (PURA, registrada em STEPS). Só leva a versão adiante: os campos da 1ª onda (`stage`, `complaint`,
+ * `diagnosis`, `returnOf`, `deliveredAt`, `quoteSentAt`, `approvals`, `declinedItems`, `settings.osFlow`) são
+ * opcionais, então nenhum dado muda. A versão sobe para o app antigo não regravar sem eles. Devolve a própria entrada.
+ */
+export const v5ToV6 = (db: DatabaseSchema): DatabaseSchema => db;
+
 // STEPS[n] leva da versão n para n+1.
-const STEPS: Array<(db: DatabaseSchema) => DatabaseSchema> = [v0ToV1, v1ToV2, v2ToV3, v3ToV4, v4ToV5];
+const STEPS: Array<(db: DatabaseSchema) => DatabaseSchema> = [v0ToV1, v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6];
 
 /**
  * Migra o banco até CURRENT_SCHEMA_VERSION. Pura (não altera a entrada) e idempotente.

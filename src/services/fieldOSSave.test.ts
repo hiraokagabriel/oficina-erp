@@ -15,7 +15,7 @@ const os = (over: Partial<WorkOrder> = {}): WorkOrder => ({
 describe('applyFieldSave', () => {
   it('muda só a quilometragem; o resto fica idêntico', () => {
     const cur = os();
-    const out = applyFieldSave(cur, { mileage: 250 });
+    const out = applyFieldSave(cur, { mileage: 250 }).os;
     expect(out.mileage).toBe(250);
     expect({ ...out, mileage: 100 }).toEqual(cur);
     expect(out.parts).toBe(cur.parts);
@@ -26,29 +26,29 @@ describe('applyFieldSave', () => {
   it('não altera o objeto de entrada', () => {
     const cur = os();
     const snapshot = JSON.stringify(cur);
-    applyFieldSave(cur, { mileage: 1, photos: [photo('f1')] });
+    applyFieldSave(cur, { mileage: 1, photos: [photo('f1')] }).os;
     expect(JSON.stringify(cur)).toBe(snapshot);
   });
   it('fotos do rascunho substituem as da OS; lista vazia remove o campo', () => {
     const cur = os({ photos: [photo('f1'), photo('f2')] });
-    expect(applyFieldSave(cur, { mileage: 100, photos: [photo('f1'), photo('f3')] }).photos?.map(p => p.id)).toEqual(['f1', 'f3']);
+    expect(applyFieldSave(cur, { mileage: 100, photos: [photo('f1'), photo('f3')] }).os.photos?.map(p => p.id)).toEqual(['f1', 'f3']);
     expect('photos' in applyFieldSave(cur, { mileage: 100, photos: [] })).toBe(false);
   });
   it('sem lista de fotos mantém as da OS', () => {
     const cur = os({ photos: [photo('f1')] });
-    expect(applyFieldSave(cur, { mileage: 100 }).photos).toEqual([photo('f1')]);
+    expect(applyFieldSave(cur, { mileage: 100 }).os.photos).toEqual([photo('f1')]);
   });
   it('limita a 20 fotos', () => {
     const many = Array.from({ length: 25 }, (_, i) => photo(`f${i}`));
-    expect(applyFieldSave(os(), { mileage: 1, photos: many }).photos).toHaveLength(20);
+    expect(applyFieldSave(os(), { mileage: 1, photos: many }).os.photos).toHaveLength(20);
   });
   it('km inválida (NaN, negativa) mantém a da OS; fracionária arredonda para baixo', () => {
-    expect(applyFieldSave(os(), { mileage: Number.NaN }).mileage).toBe(100);
-    expect(applyFieldSave(os(), { mileage: -5 }).mileage).toBe(100);
-    expect(applyFieldSave(os(), { mileage: 10.9 }).mileage).toBe(10);
+    expect(applyFieldSave(os(), { mileage: Number.NaN }).os.mileage).toBe(100);
+    expect(applyFieldSave(os(), { mileage: -5 }).os.mileage).toBe(100);
+    expect(applyFieldSave(os(), { mileage: 10.9 }).os.mileage).toBe(10);
   });
   it('status e vistoria de outro PC ficam como estão no banco', () => {
     const cur = os({ status: 'AGUARDANDO_PAGAMENTO' });
-    expect(applyFieldSave(cur, { mileage: 5 }).status).toBe('AGUARDANDO_PAGAMENTO');
+    expect(applyFieldSave(cur, { mileage: 5 }).os.status).toBe('AGUARDANDO_PAGAMENTO');
   });
 });

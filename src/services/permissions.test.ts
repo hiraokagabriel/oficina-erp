@@ -8,7 +8,7 @@ const DONO_ONLY: Action[] = [
   'settings.edit', 'users.manage', 'audit.view', 'data.export',
 ];
 const MECANICO: Action[] = [
-  'os.view', 'os.status', 'os.inspect', 'os.photos', 'os.mileage',
+  'os.view', 'os.status', 'os.inspect', 'os.photos', 'os.mileage', 'os.diagnose',
   'clients.view', 'clients.create',
   'appointments.view', 'appointments.create', 'appointments.edit',
   'catalog.view', 'technicians.view', 'settings.view',

@@ -92,6 +92,34 @@ describe('importRunner: caminho feliz', () => {
     expect(sealed.meta.revision).not.toBe('r');
   });
 
+  it('arquivo v6 com os campos da 1ª onda envia, confere e lacra 1000 sem perder nada', async () => {
+    const db = fixture(5);
+    db.meta = { ...db.meta!, schemaVersion: CURRENT_SCHEMA_VERSION };
+    const at = '2025-01-10T15:00:00.000Z';
+    const extra = {
+      stage: { status: db.workOrders[0].status, id: 'PRONTO_ENTREGA' as const, at },
+      complaint: 'Barulho', diagnosis: { cause: 'Bucha' }, returnOf: { osId: 'W0', osNumber: 1 }, deliveredAt: '',
+      quoteSentAt: at,
+      approvals: [{ id: 'ap', at, kind: 'ORCAMENTO' as const, by: 'Ana', via: 'PRESENCIAL' as const, total: 100, items: [] }],
+      declinedItems: [{ id: 'x', kind: 'part' as const, description: 'Filtro', price: 100, at }],
+    };
+    db.workOrders[0] = { ...db.workOrders[0], ...extra };
+    db.settings = { ...db.settings, osFlow: true };
+    const { runner, server, disk } = setup(db);
+    const rn = runner();
+    const r = await rn.run();
+    if (r.status !== 'pronto') throw new Error(`esperava pronto, veio ${r.status}`);
+    expect(r.report.roundTrip).toEqual([]);
+    expect((await rn.commit(r.session)).status).toBe('concluido');
+    const id = db.workOrders[0].id;
+    expect(server.get('work_orders', id)?.data).toMatchObject({ complaint: 'Barulho', stage: extra.stage });
+    expect(server.get('work_order_finance', id)?.data).toMatchObject({ extra: { approvals: extra.approvals } });
+    const sealed = parseDatabase(disk.saved[0].content, SETTINGS);
+    expect(sealed.meta?.schemaVersion).toBe(SEALED_SCHEMA_VERSION);
+    expect(sealed.workOrders[0]).toMatchObject(extra);
+    expect(sealed.settings.osFlow).toBe(true);
+  });
+
   it('o lacrado abre só para leitura na versão antiga e é recusado na importação', async () => {
     const { runner, disk, deps } = setup();
     const rn = runner();
@@ -117,7 +145,7 @@ describe('importRunner: caminho feliz', () => {
   });
 
   it('versão futura comum e arquivo ilegível são recusados', async () => {
-    const future = JSON.stringify({ ledger: [], meta: { schemaVersion: 6, revision: 'x', history: [], savedAt: '', savedBy: '' } });
+    const future = JSON.stringify({ ledger: [], meta: { schemaVersion: 7, revision: 'x', history: [], savedAt: '', savedBy: '' } });
     expect(inspectFile(future)).toMatchObject({ kind: 'refused', reason: 'versao_futura' });
     expect(inspectFile('{nao json')).toMatchObject({ kind: 'refused', reason: 'ilegivel' });
     expect(inspectFile(JSON.stringify(fixture(5)))).toEqual({ kind: 'ok' });

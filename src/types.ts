@@ -54,6 +54,79 @@ export interface WorkOrder {
   expectedDate?: string;
   /** Fotos da OS (schema v5): só metadados; os JPEG ficam em `<pasta do banco>\fotos\<osId>\`. Ausente = sem fotos. */
   photos?: OSPhoto[];
+
+  // 1ª onda (schema v6, docs/PLANO-ONDA1.md). Todos opcionais. Limpar grava '' ou null: a chave nunca é omitida
+  // (o servidor copiaria de volta o valor antigo).
+  /** Etapa do manual dentro do status. Só vale se `stage.status === status`. */
+  stage?: OSStageMark | null;
+  /** Queixa do cliente. */
+  complaint?: string | null;
+  /** Laudo do mecânico. */
+  diagnosis?: OSDiagnosis | null;
+  /** OS de retorno: aponta a OS anterior. */
+  returnOf?: OSReturn | null;
+  /** ISO do momento da entrega (separada do pagamento). */
+  deliveredAt?: string | null;
+  /** Os três abaixo têm valores: ficam na parte financeira (o Mecânico não recebe). */
+  quoteSentAt?: string | null;
+  approvals?: OSApproval[];
+  declinedItems?: OSDeclinedItem[];
+}
+
+export type OSStage =
+  | 'AGUARDANDO_DIAGNOSTICO'
+  | 'AGUARDANDO_APROVACAO'
+  | 'AGUARDANDO_PECA'
+  | 'EM_EXECUCAO'
+  | 'EM_CONFERENCIA'
+  | 'PRONTO_ENTREGA';
+
+export interface OSStageMark {
+  status: OSStatus;
+  id: OSStage;
+  at: string;
+}
+
+export interface OSDiagnosis {
+  cause?: string | null;
+  tests?: string | null;
+  needs?: string | null;
+  by?: string | null;
+  at?: string | null;
+}
+
+export type OSReturnCause = 'PECA' | 'EXECUCAO' | 'DIAGNOSTICO' | 'MAU_USO' | 'SEM_RELACAO';
+
+export interface OSReturn {
+  osId: string;
+  osNumber: number;
+  note?: string | null;
+  cause?: OSReturnCause | null;
+}
+
+/** Aprovação do cliente registrada (orçamento ou adicional). */
+export interface OSApproval {
+  id: string;
+  at: string;
+  kind: 'ORCAMENTO' | 'ADICIONAL';
+  by: string;
+  via: 'PRESENCIAL' | 'TELEFONE' | 'WHATSAPP';
+  registeredBy?: string;
+  total: number;
+  items: { id: string; description: string; price: number }[];
+}
+
+/** Item recusado pelo cliente (saiu da OS e do total). Nunca leva custo. */
+export interface OSDeclinedItem {
+  /** O mesmo `id` do `OrderItem` de origem: é por ele que a fusão tira o item de `parts`/`services`. */
+  id: string;
+  kind: 'part' | 'service';
+  description: string;
+  price: number;
+  category?: PartCategory;
+  catalogItemId?: string;
+  at: string;
+  approvalId?: string;
 }
 
 /** Metadados de uma foto da OS (schema v5). Arquivos: `<photoId>.jpg` e miniatura `<photoId>.t.jpg`. */
@@ -234,6 +307,8 @@ export interface WorkshopSettings {
   showMarginOnBoard?: boolean;
   /** Letras do logo impresso (1 a 3 caracteres). Ausente = 'AM'. */
   logoText?: string;
+  /** Liga a gravação de etapas, queixa, aprovações etc. (só o Dono). Ausente = desligado. */
+  osFlow?: true;
   /** Segredos: ficam só no localStorage deste PC (ver utils/secrets.ts); nunca vão para o database.json. */
   googleDriveToken?: string;
   googleApiKey?: string;

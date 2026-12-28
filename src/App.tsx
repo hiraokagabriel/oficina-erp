@@ -13,6 +13,7 @@ import type { NavId } from './services/accessView';
 import { initialPhoneTab, isPhoneTab } from './services/mobileNav';
 import { usePhoneLayout } from './hooks/usePhoneLayout';
 import { applyFieldSave } from './services/fieldOSSave';
+import { stageReset } from './services/osStage';
 import { canTriggerNewOSShortcut } from './utils/shortcuts';
 import { updateClientCascading, updateCatalogItemCascading, updateTechnicianCascading } from './services/cascadeService';
 import { uploadToDrive } from './services/googleDrive';
@@ -302,7 +303,8 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
     }
 
     if (effect.kind === 'update') {
-      setWorkOrders(prev => prev.map(o => o.id === osId ? { ...o, ...effect.updates } : o));
+      // A etapa de outro status sai (`stageReset`), mesmo se chegou depois do cálculo de `effect`.
+      setWorkOrders(prev => prev.map(o => o.id === osId ? { ...o, ...effect.updates, ...stageReset(o, newStatus) } : o));
       // OS à vista de volta a Finalizado com a receita aberta: o caixa acompanha (mesma data de recebimento).
       if (effect.settleEntry) setLedger(prev => settleOpenReceipt(prev, effect.settleEntry!.entryId, effect.settleEntry!.paymentDate));
     }
@@ -323,10 +325,15 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
         return;
       }
       const field = { mileage: data.mileage, photos: data.photos };
-      const next = applyFieldSave(current, field);
-      setWorkOrders(prev => prev.map(o => o.id === osId ? applyFieldSave(o, field) : o));
+      const { os: next, conflicts, error } = applyFieldSave(current, field);
+      if (error) {
+        addToast(error, 'error');
+        return;
+      }
+      setWorkOrders(prev => prev.map(o => o.id === osId ? applyFieldSave(o, field).os : o));
       if (!readOnly) void trashRemovedPhotos(dbPath, osId, editingOS.photos, next.photos);
       addToast('OS atualizada!', 'success');
+      if (conflicts.length) addToast(conflictsMessage(conflicts), 'info');
       setIsModalOpen(false);
       return;
     }

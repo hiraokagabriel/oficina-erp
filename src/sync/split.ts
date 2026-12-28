@@ -5,6 +5,7 @@ import type {
 import { stripDbSecrets } from '../utils/secrets';
 import { sumAdvances } from '../services/osRemaining';
 import { ensureUniqueItemIds } from '../utils/itemIds';
+import { CURRENT_SCHEMA_VERSION } from '../utils/migrations';
 import type { CatalogKind, CloudRole, CloudRow } from './types';
 
 // Lógica pura da divisão do banco v5 em linhas da nuvem (docs/NUVEM-SPEC.md seções 1, 4 e 7).
@@ -142,6 +143,8 @@ export interface WorkOrderCosts {
 const MAIN_KEYS = [
   'id', 'osNumber', 'vehicle', 'clientName', 'clientPhone', 'clientId', 'vehicleId', 'technicianId',
   'mileage', 'status', 'createdAt', 'checklist', 'publicNotes', 'technician', 'expectedDate', 'photos',
+  // 1ª onda (schema v6): sem valores. `quoteSentAt`, `approvals` e `declinedItems` ficam de fora (lado protegido).
+  'stage', 'complaint', 'diagnosis', 'returnOf', 'deliveredAt',
 ] as const;
 
 export interface SplitOS {
@@ -399,7 +402,7 @@ export function computeTotals(db: Collections): Totals {
 
 export interface ExportOptions { savedAt: string; savedBy: string; revision: string }
 
-/** Banco v5 exato (sem segredos). Relógio e id vêm de fora: nada de `new Date()` nem `crypto` aqui. */
+/** Banco no formato atual, o mesmo do modo arquivo (sem segredos). Relógio e id vêm de fora: nada de `new Date()` nem `crypto` aqui. */
 export function exportV5(state: Collections, opts: ExportOptions): DatabaseSchema {
   const s = stripDbSecrets(state);
   return {
@@ -412,6 +415,6 @@ export function exportV5(state: Collections, opts: ExportOptions): DatabaseSchem
     appointments: s.appointments,
     auditLog: s.auditLog,
     settings: s.settings,
-    meta: { schemaVersion: 5, revision: opts.revision, history: [], savedAt: opts.savedAt, savedBy: opts.savedBy },
+    meta: { schemaVersion: CURRENT_SCHEMA_VERSION, revision: opts.revision, history: [], savedAt: opts.savedAt, savedBy: opts.savedBy },
   };
 }

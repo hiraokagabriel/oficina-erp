@@ -2,7 +2,7 @@ import type { CloudRole } from '../sync/types';
 
 // Permissões por papel (docs/NUVEM.md Q2/Q16 e Q3/Q17; docs/NUVEM-SPEC.md seção 2 e decisão 3 da seção 8).
 // Puro. Espelha as policies de RLS e as guardas (`guard_work_orders`, `guard_finance`, `guard_ledger`,
-// `guard_softdelete`) de supabase/migrations/20261111120000_nuvem_inicial.sql: mudou lá, mude aqui e no teste.
+// `guard_softdelete`) de supabase/migrations/20261111120000_nuvem_inicial.sql (e 20261228120000_os_etapas.sql): mudou lá, mude aqui e no teste.
 // Ações de dinheiro (`os.receive` etc.) valem só ONLINE, pela função `money`; aqui só dizem se o papel pode pedir.
 
 export type Role = CloudRole;
@@ -14,7 +14,7 @@ export const ACTIONS = [
   // Ordem de serviço
   'os.view', 'os.create', 'os.editFields', 'os.editItems', 'os.editClientVehicle',
   'os.seePrices', 'os.seeCosts',
-  'os.status', 'os.inspect', 'os.photos', 'os.mileage',
+  'os.status', 'os.inspect', 'os.photos', 'os.mileage', 'os.diagnose',
   'os.receive', 'os.installment', 'os.finalize', 'os.reopen', 'os.delete',
   // Financeiro
   'finance.view', 'finance.margin',
@@ -41,7 +41,7 @@ const TODOS: readonly Role[] = ['dono', 'recepcao', 'mecanico'];
 const ALLOWED: Record<Action, readonly Role[]> = {
   'os.view': TODOS,
   'os.create': GESTAO,                  // work_orders insert: dono, recepcao
-  'os.editFields': GESTAO,              // Mecânico só muda status, checklist, photos, mileage (guard_work_orders)
+  'os.editFields': GESTAO,              // Mecânico só muda status, checklist, photos, mileage e os de `os.diagnose`
   'os.editItems': GESTAO,
   'os.editClientVehicle': GESTAO,
   'os.seePrices': GESTAO,               // work_order_finance
@@ -50,6 +50,7 @@ const ALLOWED: Record<Action, readonly Role[]> = {
   'os.inspect': TODOS,
   'os.photos': TODOS,
   'os.mileage': TODOS,
+  'os.diagnose': TODOS,                 // etapa, queixa e laudo (guard_work_orders, 20261228120000_os_etapas)
   'os.receive': GESTAO,
   'os.installment': GESTAO,
   'os.finalize': GESTAO,

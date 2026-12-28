@@ -64,6 +64,7 @@ const DERIVED_KEYS = new Set<string>(['totalCost', 'profit', 'profitMargin']);
 const KEY_ACTION: Record<string, Action> = {
   status: 'os.status', checklist: 'os.inspect', photos: 'os.photos', mileage: 'os.mileage',
   parts: 'os.editItems', services: 'os.editItems',
+  stage: 'os.diagnose', complaint: 'os.diagnose', diagnosis: 'os.diagnose',
   clientName: 'os.editClientVehicle', clientPhone: 'os.editClientVehicle', clientId: 'os.editClientVehicle',
   vehicle: 'os.editClientVehicle', vehicleId: 'os.editClientVehicle',
 };

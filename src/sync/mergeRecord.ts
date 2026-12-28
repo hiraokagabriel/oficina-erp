@@ -1,6 +1,7 @@
 import type { ChecklistSchema, InspectionCategory, InspectionItem, WorkOrder } from '../types';
 import { conflictsMessage, mergeOSEdit, OS_DELETED_MESSAGE, stable } from '../services/osEditMerge';
 import { statusNeedsMoney } from './diff';
+import { mergeById, pick3 } from '../utils/merge3';
 import type { CollectionKey } from './types';
 
 // Resolução de conflito do sync (docs/NUVEM-SPEC.md seção 4, "Conflito"). Pura.
@@ -31,43 +32,6 @@ export type MergeRecordResult =
 
 const eq = (a: unknown, b: unknown): boolean => stable(a) === stable(b);
 const absent = (v: unknown): boolean => v === undefined || v === null;
-
-/** 3 vias de um valor: o local vence se ele mexeu; senão vale o do servidor. */
-function pick3<T>(b: T | undefined, v: T | undefined, s: T | undefined): { val: T | undefined; conflict: boolean } {
-  if (eq(b, v)) return { val: s, conflict: false };
-  return { val: v, conflict: !eq(s, b) && !eq(s, v) };
-}
-
-type Keyed = { id: string };
-
-/** Lista com `id` por item. `mergeItem` resolve o item mexido dos dois lados. Ordem: a do servidor, depois os novos do local. */
-function mergeById<T extends Keyed>(
-  b: readonly T[] | undefined, v: readonly T[] | undefined, s: readonly T[] | undefined,
-  mergeItem?: (b: T, v: T, s: T) => { val: T; conflict: boolean },
-): { val: T[]; conflict: boolean } {
-  const bm = new Map((b ?? []).map(x => [x.id, x]));
-  const vm = new Map((v ?? []).map(x => [x.id, x]));
-  const sm = new Map((s ?? []).map(x => [x.id, x]));
-  let conflict = false;
-  const out: T[] = [];
-  const seen = new Set<string>();
-  const resolve = (id: string): void => {
-    seen.add(id);
-    const bi = bm.get(id); const vi = vm.get(id); const si = sm.get(id);
-    if (bi && vi && si && mergeItem && !eq(bi, vi) && !eq(bi, si)) {
-      const r = mergeItem(bi, vi, si);
-      out.push(r.val);
-      conflict = conflict || r.conflict;
-      return;
-    }
-    const r = pick3<T>(bi, vi, si);
-    conflict = conflict || r.conflict;
-    if (r.val !== undefined) out.push(r.val);
-  };
-  for (const x of s ?? []) resolve(x.id);
-  for (const x of v ?? []) if (!seen.has(x.id)) resolve(x.id);
-  return { val: out, conflict };
-}
 
 /** Categoria mexida dos dois lados: campos em 3 vias e itens da vistoria por `id`. */
 function mergeCategory(b: InspectionCategory, v: InspectionCategory, s: InspectionCategory): { val: InspectionCategory; conflict: boolean } {
@@ -101,19 +65,21 @@ function mergeChecklist(
  */
 export function mergeOSRecord(base: WorkOrder | null, value: WorkOrder, server: WorkOrder): { value: WorkOrder; conflicts: string[] } | null {
   const opened = base ?? server; // sem base, vale o que o usuário mudou em relação ao servidor
-  const r = mergeOSEdit({ opened, edited: value, current: server, drafts: undefined });
-  if (!r.ok) return null;
-  const merged: WorkOrder = { ...r.base };
-  const conflicts = [...r.conflicts];
-
+  // Status decidido antes: a etapa (`stage`) só vale junto do status que ficar.
   const st = pick3(opened.status, value.status, server.status);
-  if (st.val !== undefined) merged.status = st.val;
-  if (st.conflict) conflicts.push('status');
+  let status = st.val ?? server.status;
+  let statusConflict = st.conflict;
   // O local só vence se a transição servidor -> local não exigir dinheiro (FINALIZADO etc.): senão fica a do servidor.
-  if (merged.status !== server.status && statusNeedsMoney(server, merged.status)) {
-    merged.status = server.status;
-    if (!conflicts.includes('status')) conflicts.push('status');
+  if (status !== server.status && statusNeedsMoney(server, status)) {
+    status = server.status;
+    statusConflict = true;
   }
+
+  const r = mergeOSEdit({ opened, edited: value, current: server, drafts: undefined, finalStatus: status });
+  if (!r.ok) return null;
+  const merged: WorkOrder = { ...r.base, status };
+  const conflicts = [...r.conflicts];
+  if (statusConflict) conflicts.push('status');
 
   const ck = mergeChecklist(opened.checklist, value.checklist, server.checklist);
   if (ck.val === undefined) delete merged.checklist; else merged.checklist = ck.val;

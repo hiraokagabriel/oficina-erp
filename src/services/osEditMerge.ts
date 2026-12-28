@@ -1,4 +1,6 @@
-import type { OrderItem, OSAdvanceDraft, OSPhoto, WorkOrder } from '../types';
+import type { OrderItem, OSAdvanceDraft, OSPhoto, OSStatus, WorkOrder } from '../types';
+import { stable } from '../utils/merge3';
+import { applyNewFields, DECLINED_REMOVED, STAGE_DROPPED } from './osNewFields';
 import { calculateFinancials } from '../utils/helpers';
 import { formatDateOnly, parseDateFlexible } from '../utils/dates';
 import { MAX_PHOTOS_PER_OS } from './photos';
@@ -37,8 +39,20 @@ export type MergeOSEditResult =
 export const OS_DELETED_MESSAGE =
   'Esta OS foi excluída em outro PC enquanto a janela estava aberta. Nada foi salvo para não recriá-la. Feche a janela e, se precisar, crie a OS de novo.';
 
-export const conflictsMessage = (labels: string[]): string =>
-  `Outro PC também mudou: ${labels.join(', ')}. Ficou o que você digitou.`;
+export const conflictsMessage = (labels: string[]): string => {
+  const own: Record<string, string> = { [STAGE_DROPPED]: STAGE_DROPPED_MESSAGE, [DECLINED_REMOVED]: DECLINED_REMOVED_MESSAGE };
+  const common = labels.filter(l => !own[l]);
+  return [
+    ...(common.length ? [`Outro PC também mudou: ${common.join(', ')}. Ficou o que você digitou.`] : []),
+    ...labels.filter(l => own[l]).map(l => own[l]),
+  ].join(' ');
+};
+
+export const STAGE_DROPPED_MESSAGE =
+  'A etapa que você marcou não foi aplicada: o status da OS mudou em outro aparelho. Confira e marque de novo.';
+
+export const DECLINED_REMOVED_MESSAGE =
+  'Um item recusado pelo cliente em um dos aparelhos foi retirado das peças e serviços, e o total foi recalculado. Confira a OS.';
 
 export const CHANGED_ELSEWHERE_MESSAGE =
   'Esta OS foi alterada em outro PC enquanto a janela estava aberta. As mudanças de lá foram mantidas.';
@@ -55,14 +69,7 @@ const localDay = (iso: string | undefined): string => (iso ? formatDateOnly(pars
 // mas a comparação continua sem id por compatibilidade com bancos e PCs em versão antiga (que regeravam o id).
 const itemsKey = (items: OrderItem[]): string =>
   JSON.stringify(items.map(i => [i.description, i.price, i.cost && i.cost > 0 ? i.cost : null, i.category ?? null]));
-// JSON com as chaves em ordem fixa: a ordem de gravação das chaves não conta como diferença.
-export const stable = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => {
-  if (x && typeof x === 'object' && !Array.isArray(x)) {
-    const o = x as Record<string, unknown>;
-    return Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
-  }
-  return x;
-});
+export { stable };
 const photosEq = (a: OSPhoto, b: OSPhoto): boolean => stable(a) === stable(b);
 
 interface ScalarRule { key: keyof WorkOrder; label?: string; same: (a: WorkOrder, b: WorkOrder) => boolean }
@@ -84,7 +91,7 @@ const SCALARS: ScalarRule[] = [
 const sameDraft = (d: OSAdvanceDraft, o: { date: string; amount: number }): boolean =>
   d.amount === o.amount && localDay(d.date) === localDay(o.date);
 
-export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDateOnly(new Date()) }: {
+export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDateOnly(new Date()), finalStatus }: {
   opened: WorkOrder;
   edited: WorkOrder;
   /** OS no banco agora; undefined = foi excluída. */
@@ -92,6 +99,8 @@ export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDat
   /** Lista de adiantamentos do formulário (undefined = janela travada, não editou). */
   drafts: OSAdvanceDraft[] | undefined;
   today?: string;
+  /** Status que a OS vai ter (fusão do sync). Ausente = o atual: a janela da OS não muda status. A etapa segue ele. */
+  finalStatus?: OSStatus;
 }): MergeOSEditResult => {
   if (!current) return { ok: false, reason: 'DELETED' };
 
@@ -108,6 +117,9 @@ export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDat
     assigned.add(rule.key);
     if (rule.label && !rule.same(current, opened) && !rule.same(current, edited)) conflicts.push(rule.label);
   }
+
+  // Campos da 1ª onda (etapa, queixa, laudo, retorno, entrega, aprovações, recusados).
+  conflicts.push(...applyNewFields(base, opened, edited, current, finalStatus ?? current.status));
 
   // Ids de vínculo andam junto do texto que identificam: só vêm da edição se o texto veio (ou se só o id mudou, ex.: homônimo escolhido).
   const linkId = (idKey: 'clientId' | 'vehicleId' | 'technicianId', textKeys: (keyof WorkOrder)[]): void => {
@@ -137,6 +149,26 @@ export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDat
     base.totalCost = fin.totalCost;
     base.profit = fin.profit;
   }
+
+  // Item recém-recusado (por qualquer um dos lados) sai da OS, mesmo que a lista de itens do outro lado ainda o traga.
+  // `OSDeclinedItem.id` é o id do item de origem.
+  const wasDeclined = new Set((opened.declinedItems ?? []).map(d => d.id));
+  const nowDeclined = new Set((base.declinedItems ?? []).filter(d => !wasDeclined.has(d.id)).map(d => d.id));
+  const keep = (i: OrderItem): boolean => !nowDeclined.has(i.id);
+  // Também avisa quando o outro lado tinha mexido justamente no item recusado (a mudança dele se perde).
+  const items = (o: WorkOrder): OrderItem[] => [...o.parts, ...o.services];
+  const openedItem = new Map(items(opened).map(i => [i.id, stable(i)]));
+  const overridden = [...items(current), ...items(edited)].some(i => nowDeclined.has(i.id) && openedItem.has(i.id) && openedItem.get(i.id) !== stable(i));
+  const removed = !items(base).every(keep);
+  if (removed) {
+    base.parts = base.parts.filter(keep);
+    base.services = base.services.filter(keep);
+    const fin = calculateFinancials(base.parts, base.services);
+    base.total = [...base.parts, ...base.services].reduce((a, b) => a + b.price, 0);
+    base.totalCost = fin.totalCost;
+    base.profit = fin.profit;
+  }
+  if (removed || overridden) conflicts.push(DECLINED_REMOVED);
 
   let trimmedPhotoIds: string[] = [];
   // Fotos: remoções e acréscimos do usuário sobre a lista ATUAL (fotos que outro PC anexou ficam).

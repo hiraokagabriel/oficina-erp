@@ -1,7 +1,7 @@
 ---
 name: entregador
 description: Use para preparar e conferir a entrega do oficina-erp aos PCs da oficina: versão, notas da versão, build do instalador do Tauri, checklist de lançamento, procedimento de atualização dos PCs no mesmo dia (schema do banco), backup e plano de reversão. Executa builds e confere artefatos; não implementa funcionalidade.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---

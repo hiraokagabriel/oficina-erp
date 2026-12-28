@@ -344,14 +344,14 @@
   border: 2px solid var(--border, rgba(0, 0, 0, 0.1));
 }
 [data-theme="pastel"] .parts-filter-btn:hover {
-  background: rgba(108, 142, 239, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   color: var(--text, #1a1a2e);
   border-color: var(--primary, #6C8EEF);
 }
 [data-theme="pastel"] .parts-filter-btn.active {
-  /* mantém o gradiente roxo — funciona em ambos os temas */
-  color: #fff;
-  border-color: #667eea;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
 }
 
 /* Cards de estatísticas */
@@ -363,7 +363,7 @@
   border-color: var(--primary, #6C8EEF);
 }
 [data-theme="pastel"] .parts-stat-card.highlight {
-  background: rgba(108, 142, 239, 0.06);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
   border-color: var(--primary, #6C8EEF);
 }
 [data-theme="pastel"] .parts-stat-value {
@@ -379,7 +379,7 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 [data-theme="pastel"] .parts-table thead {
-  background: rgba(108, 142, 239, 0.07);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
 [data-theme="pastel"] .parts-table th {
   color: var(--text, #1a1a2e);
@@ -392,10 +392,10 @@
   border-bottom-color: var(--border, rgba(0, 0, 0, 0.06));
 }
 [data-theme="pastel"] .parts-table tbody tr:hover {
-  background: rgba(108, 142, 239, 0.05);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 [data-theme="pastel"] .parts-table tbody tr.selected {
-  background: rgba(108, 142, 239, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-left-color: var(--primary, #6C8EEF);
 }
 [data-theme="pastel"] .parts-td-client {
@@ -404,9 +404,9 @@
 
 /* Badges */
 [data-theme="pastel"] .parts-os-badge {
-  background: rgba(108, 142, 239, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--primary, #6C8EEF);
-  border-color: rgba(108, 142, 239, 0.3);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 /* Estado vazio */

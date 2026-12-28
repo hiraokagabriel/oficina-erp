@@ -1,7 +1,7 @@
 ---
 name: verificador
 description: Use depois de mudanças de tela no oficina-erp para verificar no navegador (Playwright + Edge, Tauri simulado, banco sintético): fluxos, teclado, contraste nos temas escuro e pastel, 800 px, console, regressões, e build e testes em vários fusos. Relata defeitos; não corrige código do app.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit
 ---

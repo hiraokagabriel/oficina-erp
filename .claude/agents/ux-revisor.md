@@ -1,7 +1,7 @@
 ---
 name: ux-revisor
 description: Use depois de cada rodada de repaginação para revisar a interface do oficina-erp como um usuário novato: percorre tarefas reais no navegador (Playwright + Edge, banco sintético), confere clareza dos textos, hierarquia visual, consistência, acessibilidade e regressão de funcionalidade, com capturas de tela. Relata achados; não corrige o app.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 ---

@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { isAppLocked } from '../utils/appLock';
 import { dirtyLabels, joinLabels } from '../utils/dirtyRegistry';
 import { useTheme } from '../hooks/useTheme';
+import type { Theme } from '../utils/theme';
 import { useDatabase } from '../context/DatabaseContext';
 import { ConfirmationModal } from '../modals/ConfirmationModal';
 import { pendingPhotoCount } from '../services/photoStore';
@@ -18,6 +19,13 @@ import '../styles-topbar.css';
 
 // Barra do topo do modo nuvem (docs/NUVEM-UX.md 4.1): selo, pessoa (PIN, senha, sair) e "Trocar de pessoa" (F8).
 // Só é montada pelo `src/auth/boot.tsx` e só aparece com `useDatabase().cloud`; o modo arquivo nunca importa este arquivo.
+
+const THEME_CHOICES: { id: Theme; label: string }[] = [
+  { id: 'pastel', label: 'Standard claro' },
+  { id: 'dark', label: 'Standard escuro' },
+  { id: 'neobrutal', label: 'Neobrutalismo claro' },
+  { id: 'neobrutal-dark', label: 'Neobrutalismo escuro' },
+];
 
 export const AppTopbar: React.FC = () => {
   const auth = useAuth();
@@ -104,12 +112,11 @@ export const AppTopbar: React.FC = () => {
             </button>
             <div className="topbar-menu-group" role="group" aria-label="Aparência">
               <span className="topbar-menu-label">Aparência</span>
-              <button type="button" role="menuitemradio" aria-checked={theme === 'dark'} className="topbar-menu-item" onClick={() => setTheme('dark')}>
-                <span className="topbar-radio" aria-hidden="true">{theme === 'dark' ? <Icon name="check" size={16} /> : null}</span> Escuro
-              </button>
-              <button type="button" role="menuitemradio" aria-checked={theme === 'pastel'} className="topbar-menu-item" onClick={() => setTheme('pastel')}>
-                <span className="topbar-radio" aria-hidden="true">{theme === 'pastel' ? <Icon name="check" size={16} /> : null}</span> Pastel
-              </button>
+              {THEME_CHOICES.map(c => (
+                <button key={c.id} type="button" role="menuitemradio" aria-checked={theme === c.id} className="topbar-menu-item" onClick={() => setTheme(c.id)}>
+                  <span className="topbar-radio" aria-hidden="true">{theme === c.id ? <Icon name="check" size={16} /> : null}</span> {c.label}
+                </button>
+              ))}
             </div>
             {!sharedDevice && (
               <button type="button" role="menuitem" className="topbar-menu-item" onClick={() => pick('signout')}>

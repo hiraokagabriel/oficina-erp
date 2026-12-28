@@ -1,7 +1,7 @@
 ---
 name: dev
 description: Use para o trabalho de programação do dia a dia no oficina-erp: implementar, refatorar, criar arquivos, escrever testes e corrigir bug localizado em 1 ou 2 arquivos. É o agente que edita o código.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 ---
 

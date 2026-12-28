@@ -33,11 +33,11 @@
 .vcb-noyear { grid-column: 1 / -1; color: var(--text-muted); }
 .vcb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-[data-theme="pastel"] .vcb-list { background: #FFFFFF; border-color: #D1C4E9; box-shadow: 0 12px 32px rgba(60, 40, 90, 0.18); }
-[data-theme="pastel"] .vcb-opt.is-active { background: #EDE9FE; border-color: #7C3AED; }
-[data-theme="pastel"] .vcb-back { background: #FFFFFF; color: #2D2438; border-color: #D1C4E9; }
-[data-theme="pastel"] .vcb-back:hover { color: #5B21B6; }
-[data-theme="pastel"] .vcb-mark { color: #5B21B6; }
+[data-theme="pastel"] .vcb-list { background: var(--surface-1); border-color: var(--border-strong); box-shadow: var(--elev-3); }
+[data-theme="pastel"] .vcb-opt.is-active { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--accent); }
+[data-theme="pastel"] .vcb-back { background: var(--surface-1); color: var(--text); border-color: var(--border-strong); }
+[data-theme="pastel"] .vcb-back:hover { color: var(--accent-hover); }
+[data-theme="pastel"] .vcb-mark { color: var(--accent-text); }
 
 @media (max-width: 800px) {
   .vcb-opt { flex-wrap: wrap; gap: 2px 12px; }

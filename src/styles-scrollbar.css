@@ -37,21 +37,20 @@
 
 /* Adaptação para Tema Pastel */
 [data-theme="pastel"] ::-webkit-scrollbar-track {
-  background: #F3F0F8;
+  background: var(--surface-2);
 }
 
 [data-theme="pastel"] ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #8B5CF6 0%, #A78BFA 100%);
-  border-color: #F3F0F8;
+  background: var(--border-strong);
+  border-color: var(--surface-2);
 }
 
 [data-theme="pastel"] ::-webkit-scrollbar-thumb:hover {
-  background: #7C3AED;
-  box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  background: var(--text-3);
 }
 
 [data-theme="pastel"] * {
-  scrollbar-color: #8B5CF6 #F3F0F8;
+  scrollbar-color: var(--border-strong) var(--surface-2);
 }
 
 /* ==========================================================================
@@ -84,9 +83,9 @@
 }
 
 [data-theme="pastel"] .status-dropdown-menu {
-  background: #FFFFFF;
-  border-color: #E2D9F3;
-  box-shadow: 0 20px 60px -10px rgba(60, 40, 90, 0.25), 0 0 0 1px #E2D9F3;
+  background: var(--surface-1);
+  border-color: var(--border);
+  box-shadow: var(--elev-3);
 }
 
 @keyframes dropdownSlideIn {
@@ -128,12 +127,12 @@
 }
 
 [data-theme="pastel"] .status-option:hover {
-  background-color: #F9F6FC;
+  background-color: var(--surface-2);
 }
 
 [data-theme="pastel"] .status-option.selected {
-  background-color: #F5F3FF;
-  color: #7C3AED;
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-text);
 }
 
 /* Indicador visual do dropdown */
@@ -245,30 +244,30 @@ select.form-input option:hover {
 
 /* Tema Pastel */
 [data-theme="pastel"] select.form-input {
-  background: #FFFFFF;
-  border-color: #E2D9F3;
+  background: var(--surface-1);
+  border-color: var(--border-strong);
   color: var(--text-main);
 }
 
 [data-theme="pastel"] select.form-input:hover {
-  border-color: #8B5CF6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+  border-color: var(--accent);
+  box-shadow: none;
 }
 
 [data-theme="pastel"] select.form-input:focus {
-  border-color: #8B5CF6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 [data-theme="pastel"] select.form-input option {
-  background: #FFFFFF;
+  background: var(--surface-1);
   color: var(--text-main);
 }
 
 [data-theme="pastel"] .custom-select-wrapper::after {
-  color: #6B6078;
+  color: var(--text-3);
 }
 
 [data-theme="pastel"] .custom-select-wrapper:hover::after {
-  color: #8B5CF6;
+  color: var(--accent-text);
 }

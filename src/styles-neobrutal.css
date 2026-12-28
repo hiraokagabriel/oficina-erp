@@ -1,0 +1,170 @@
+/* ==========================================================================
+   TEMA NEOBRUTALISMO (claro): "pele" sobre o tema Pastel.
+   `applyTheme` grava data-theme="pastel" + data-skin="neobrutal" no <html>. Os tokens e os ajustes
+   de contraste do claro continuam valendo; aqui só entram bordas pretas, sombra dura (sem blur),
+   cores de status chapadas e o menu no TOPO em vez de na lateral.
+   Nada daqui vale para os temas Escuro e Pastel: tudo sob [data-skin="neobrutal"].
+   Regras do projeto: sem backdrop-filter, sem gradiente em botão, sem scale no hover.
+   ========================================================================== */
+
+[data-skin="neobrutal"] {
+  --nb-shadow: 4px 4px 0 var(--nb-ink);
+  --nb-shadow-sm: 2px 2px 0 var(--nb-ink);
+  --nb-amarelo: #FDE047;          /* destaque de hover e logo; o texto sobre ele é sempre --nb-on-fill */
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --elev-1: var(--nb-shadow-sm);
+  --elev-2: var(--nb-shadow);
+  --elev-3: 6px 6px 0 var(--nb-ink);
+  --shadow-color: transparent;
+  --glass-border: transparent;
+  --btn-highlight: 0 0 0 0 transparent;
+}
+
+/* CLARO: tinta preta, status em cores chapadas e vivas */
+[data-skin="neobrutal"][data-theme="pastel"] {
+  --nb-ink: #161A1F;
+  --nb-on-fill: #161A1F;
+  --nb-focus-bg: #FFFBE0;
+
+  --border: #161A1F;
+  --border-strong: #161A1F;
+  --surface-3: #DDE3E8;
+
+  --accent: #2B4A72;
+  --accent-hover: #1F3857;
+  --accent-soft: #CFE0F5;
+  --accent-text: #1F3857;
+  --focus-ring: #161A1F;
+
+  --nb-orcamento: #7DD3FC;
+  --nb-aprovado: #5EEAD4;
+  --nb-servico: #FDBA74;
+  --nb-aguardando: #F9A8D4;
+  --nb-finalizado: #86EFAC;
+  --nb-atrasado: #FCA5A5;
+
+  --status-orcamento-bg: var(--nb-orcamento);
+  --status-aprovado-bg: var(--nb-aprovado);
+  --status-em-servico-bg: var(--nb-servico);
+  --status-aguardando-pagamento-bg: var(--nb-aguardando);
+  --status-finalizado-bg: var(--nb-finalizado);
+  --status-atrasado-bg: var(--nb-atrasado);
+  --status-orcamento-text: var(--nb-ink);
+  --status-aprovado-text: var(--nb-ink);
+  --status-em-servico-text: var(--nb-ink);
+  --status-aguardando-pagamento-text: var(--nb-ink);
+  --status-finalizado-text: var(--nb-ink);
+  --status-atrasado-text: var(--nb-ink);
+}
+
+/* ESCURO: tinta clara nas bordas e sombras; o resto (dourado, status) vem do tema escuro */
+[data-skin="neobrutal"][data-theme="dark"] {
+  --nb-ink: #ECECEE;
+  --nb-on-fill: #0B0B0D;
+  --nb-focus-bg: #2A2410;
+
+  --border: #6F707B;
+  --border-strong: #ECECEE;
+}
+
+/* Títulos pesados e em caixa alta */
+[data-skin="neobrutal"] h1, [data-skin="neobrutal"] h2, [data-skin="neobrutal"] h3 {
+  font-family: "Arial Black", "Segoe UI Black", "Segoe UI", system-ui, sans-serif;
+  font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase;
+}
+
+/* ---------- MENU NO TOPO (no lugar da lateral) ---------- */
+[data-skin="neobrutal"] .app-container { flex-direction: column; }
+[data-skin="neobrutal"] .sidebar,
+[data-skin="neobrutal"] .sidebar.sidebar-collapsed {
+  width: 100%; height: auto; min-height: 64px; box-sizing: border-box; flex: none;
+  flex-direction: row; align-items: center; gap: var(--sp-4);
+  padding: 8px var(--sp-4);
+  background: var(--surface-1);
+  border-right: 0; border-bottom: 3px solid var(--nb-ink); box-shadow: none;
+  will-change: auto; transition: none;
+}
+[data-skin="neobrutal"] .sidebar .logo-area { margin: 0; flex: none; }
+[data-skin="neobrutal"] .sidebar .logo-text {
+  font-family: "Arial Black", "Segoe UI Black", "Segoe UI", sans-serif; font-weight: 900; letter-spacing: 0;
+  padding: 4px 10px; border: 3px solid var(--nb-ink); border-radius: var(--radius-md);
+  background: var(--nb-amarelo); color: var(--nb-on-fill); box-shadow: var(--nb-shadow-sm); font-size: 1.15rem;
+}
+[data-skin="neobrutal"] .sidebar .logo-highlight { color: var(--nb-on-fill); }
+[data-skin="neobrutal"] .sidebar .side-collapse { display: none; }
+[data-skin="neobrutal"] .sidebar .nav-menu {
+  flex: 1; min-width: 0; flex-direction: row; align-items: center; gap: 2px;
+  overflow-x: auto; padding: 4px 4px 6px;
+}
+[data-skin="neobrutal"] .sidebar .side-link,
+[data-skin="neobrutal"] .sidebar-collapsed .side-link {
+  width: auto; flex: none; min-height: 40px; padding: 0 10px; gap: 6px; white-space: nowrap; justify-content: center;
+  border: 2px solid transparent; border-radius: var(--radius-md);
+  color: var(--nb-ink); font-weight: 800; text-transform: uppercase; font-size: var(--fs-xs); letter-spacing: 0.01em;
+}
+[data-skin="neobrutal"] .sidebar .side-link:hover { background: var(--nb-amarelo); border-color: var(--nb-ink); color: var(--nb-on-fill); }
+[data-skin="neobrutal"] .sidebar .side-link[aria-current="page"],
+[data-skin="neobrutal"] .sidebar-collapsed .side-link[aria-current="page"] {
+  background: var(--accent); color: var(--on-accent); border-color: var(--nb-ink); box-shadow: var(--nb-shadow-sm);
+}
+[data-skin="neobrutal"] .sidebar .side-link:focus-visible { outline: 3px solid var(--nb-ink); outline-offset: 2px; }
+/* Telas mais estreitas: só o ícone nos itens inativos (o nome continua no title e o atual mostra o texto) */
+@media (max-width: 1240px) {
+  [data-skin="neobrutal"] .sidebar .side-link:not([aria-current="page"]) span { display: none; }
+  [data-skin="neobrutal"] .sidebar .side-link:not([aria-current="page"]) { padding: 0 10px; }
+}
+[data-skin="neobrutal"] .sidebar-footer { margin: 0 0 0 auto; padding: 0; flex: none; }
+[data-skin="neobrutal"] .main-content { flex: 1; min-height: 0; }
+
+/* Barra da pessoa e do selo (modo nuvem) */
+[data-skin="neobrutal"] .app-topbar { background: var(--surface-1); border-bottom: 3px solid var(--nb-ink); }
+
+/* ---------- BOTÕES: borda preta, sombra dura, afundam ao clicar ---------- */
+[data-skin="neobrutal"] .btn, [data-skin="neobrutal"] .btn-secondary, [data-skin="neobrutal"] .btn-ghost,
+[data-skin="neobrutal"] .btn-danger, [data-skin="neobrutal"] .btn-success, [data-skin="neobrutal"] .btn-accent-outline {
+  border: 2px solid var(--nb-ink); box-shadow: var(--nb-shadow-sm); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em;
+}
+[data-skin="neobrutal"] .btn-ghost { background: var(--surface-1); color: var(--nb-ink); }
+[data-skin="neobrutal"] .btn-secondary { background: var(--surface-1); color: var(--nb-ink); border-color: var(--nb-ink); }
+[data-skin="neobrutal"] .btn:hover:not(:disabled), [data-skin="neobrutal"] .btn-secondary:hover:not(:disabled),
+[data-skin="neobrutal"] .btn-ghost:hover:not(:disabled), [data-skin="neobrutal"] .btn-danger:hover:not(:disabled),
+[data-skin="neobrutal"] .btn-success:hover:not(:disabled) { box-shadow: var(--nb-shadow); border-color: var(--nb-ink); }
+[data-skin="neobrutal"] .btn-secondary:hover:not(:disabled), [data-skin="neobrutal"] .btn-ghost:hover:not(:disabled) { background: var(--nb-amarelo); color: var(--nb-on-fill); }
+[data-skin="neobrutal"] .btn:active:not(:disabled), [data-skin="neobrutal"] .btn-secondary:active:not(:disabled),
+[data-skin="neobrutal"] .btn-ghost:active:not(:disabled), [data-skin="neobrutal"] .btn-danger:active:not(:disabled),
+[data-skin="neobrutal"] .btn-success:active:not(:disabled) { box-shadow: 0 0 0 var(--nb-ink); transform: translate(2px, 2px); }
+[data-skin="neobrutal"] .btn-sm { border: 2px solid var(--nb-ink); font-weight: 700; }
+
+/* ---------- CAMPOS ---------- */
+[data-skin="neobrutal"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-skin="neobrutal"] select, [data-skin="neobrutal"] textarea {
+  border: 2px solid var(--nb-ink); background: var(--surface-1); color: var(--nb-ink); border-radius: var(--radius-md);
+}
+[data-skin="neobrutal"] input:focus-visible, [data-skin="neobrutal"] select:focus-visible, [data-skin="neobrutal"] textarea:focus-visible {
+  outline: 3px solid var(--nb-ink); outline-offset: 1px; box-shadow: var(--nb-shadow-sm); background: var(--nb-focus-bg);
+}
+
+/* ---------- JANELAS E CARTÕES ---------- */
+[data-skin="neobrutal"] .modal-content, [data-skin="neobrutal"] .modal, [data-skin="neobrutal"] .topbar-panel {
+  border: 3px solid var(--nb-ink); box-shadow: 8px 8px 0 var(--nb-ink); border-radius: var(--radius-lg);
+}
+[data-skin="neobrutal"] .kanban-card, [data-skin="neobrutal"] .os-card, [data-skin="neobrutal"] .stat-card,
+[data-skin="neobrutal"] .glass-panel, [data-skin="neobrutal"] .card {
+  border: 2px solid var(--nb-ink); box-shadow: var(--nb-shadow); border-radius: var(--radius-lg);
+}
+[data-skin="neobrutal"] .kanban-card:hover, [data-skin="neobrutal"] .os-card:hover { box-shadow: 6px 6px 0 var(--nb-ink); transform: translate(-1px, -1px); }
+
+/* ---------- ETIQUETAS E CONTROLES SEGMENTADOS ---------- */
+[data-skin="neobrutal"] .segmented { border: 2px solid var(--nb-ink); border-radius: var(--radius-md); box-shadow: var(--nb-shadow-sm); background: var(--surface-1); }
+[data-skin="neobrutal"] .segmented > button { color: var(--nb-ink); font-weight: 800; }
+[data-skin="neobrutal"] .segmented > button:hover { background: var(--nb-amarelo); color: var(--nb-on-fill); }
+[data-skin="neobrutal"] .segmented > button[aria-pressed="true"], [data-skin="neobrutal"] .segmented > button[aria-checked="true"],
+[data-skin="neobrutal"] .segmented > button.is-active { background: var(--accent); color: var(--on-accent); }
+
+[data-skin="neobrutal"] table th { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; border-bottom: 3px solid var(--nb-ink); }
+[data-skin="neobrutal"] hr { border-color: var(--nb-ink); }
+[data-skin="neobrutal"] ::selection { background: var(--nb-amarelo); color: var(--nb-on-fill); }

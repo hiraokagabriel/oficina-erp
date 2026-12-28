@@ -47,16 +47,14 @@
 
 /* Tema Pastel - Ajustes para Drag and Drop */
 [data-theme="pastel"] .kanban-card.is-dragging {
-  background: rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 
-    0 20px 40px rgba(139, 92, 246, 0.2), 
-    0 0 0 2px #8B5CF6 !important;
+  background: var(--surface-1) !important;
+  box-shadow: var(--elev-3), 0 0 0 2px var(--accent) !important;
 }
 
 [data-theme="pastel"] .kanban-list-scroll::-webkit-scrollbar-thumb {
-  background: #D1C4E9;
+  background: var(--border-strong);
 }
 
 [data-theme="pastel"] .kanban-list-scroll::-webkit-scrollbar-thumb:hover {
-  background: #B39DDB;
+  background: var(--text-3);
 }

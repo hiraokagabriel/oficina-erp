@@ -1,7 +1,7 @@
 ---
 name: arquiteto
 description: Use para arquitetura complexa, bugs estranhos que afetam vários arquivos, mudança de schema ou formato do banco, plano de feature grande e análise de código legado do oficina-erp. Só lê o código e devolve diagnóstico ou plano; não edita.
-model: opus
+model: claude-opus-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash
 ---

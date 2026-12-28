@@ -1,7 +1,7 @@
 ---
 name: revisor
 description: Use antes de commit ou push no oficina-erp para revisar o diff: correção, risco ao banco já salvo, compatibilidade entre PCs, `any`, testes faltando e regras do CLAUDE.md. Só lê; devolve achados por gravidade.
-model: opus
+model: claude-opus-5-6
 effort: medium
 tools: Read, Grep, Glob, Bash
 ---

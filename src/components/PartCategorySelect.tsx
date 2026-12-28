@@ -192,7 +192,7 @@ const DropdownOption: React.FC<DropdownOptionProps> = ({
   const bg = highlighted
     ? showDot
       ? `${color}1a`
-      : 'rgba(168, 85, 247, 0.12)'
+      : 'var(--pcs-hover-bg, rgba(168, 85, 247, 0.12))'
     : 'transparent';
 
   const textColor = highlighted

@@ -5,6 +5,7 @@ import { Money } from '../utils/helpers';
 import { parseDateFlexible } from '../utils/dates';
 import { Icon } from './ui/Icon';
 import { StatusMenu } from './StatusMenu';
+import { stageBadge } from '../services/osStage';
 
 export const ALL_STATUSES: readonly OSStatus[] = ['ORCAMENTO', 'APROVADO', 'EM_SERVICO', 'AGUARDANDO_PAGAMENTO', 'FINALIZADO', 'ARQUIVADO'];
 
@@ -21,6 +22,7 @@ interface ProcessRowProps {
   showPrices?: boolean;
   /** Status que o papel pode escolher nesta linha (referência estável). Padrão: todos. */
   statuses?: readonly OSStatus[];
+  stageFlow?: boolean;
 }
 
 const PaymentCell: React.FC<{ os: WorkOrder }> = ({ os }) => {
@@ -43,7 +45,9 @@ const PaymentCell: React.FC<{ os: WorkOrder }> = ({ os }) => {
   return <span className="cell-secondary">A receber</span>;
 };
 
-const ProcessRowImpl: React.FC<ProcessRowProps> = ({ os, late, canOpen, onOpen, onUpdateStatus, showPrices = true, statuses = ALL_STATUSES }) => (
+const ProcessRowImpl: React.FC<ProcessRowProps> = ({ os, late, canOpen, onOpen, onUpdateStatus, showPrices = true, statuses = ALL_STATUSES, stageFlow = false }) => {
+  const stage = stageFlow ? stageBadge(os) : null;
+  return (
   <tr
     className={`pr-row${canOpen ? ' is-openable' : ''}`}
     onClick={canOpen ? (e) => {
@@ -68,6 +72,7 @@ const ProcessRowImpl: React.FC<ProcessRowProps> = ({ os, late, canOpen, onOpen, 
     <td className="pr-c-client">
       <div className="cell-primary">{os.clientName}</div>
       <div className="cell-secondary">{os.vehicle}</div>
+      {stage && <span className={`stage-badge stage-badge--${stage.kind.toLowerCase().replace(/_/g, '-')}`}>{stage.label}</span>}
       {late && <span className={`delivery-badge delivery-badge--${late.kind} pr-late-inline`}>{late.label}</span>}
     </td>
     <td className="pr-c-opt cell-secondary">{formatDate(os.createdAt)}</td>
@@ -87,6 +92,7 @@ const ProcessRowImpl: React.FC<ProcessRowProps> = ({ os, late, canOpen, onOpen, 
       <StatusMenu id={os.id} osNumber={os.osNumber} current={os.status} statuses={statuses} onSelect={onUpdateStatus} />
     </td>
   </tr>
-);
+  );
+};
 
 export const ProcessRow = React.memo(ProcessRowImpl);

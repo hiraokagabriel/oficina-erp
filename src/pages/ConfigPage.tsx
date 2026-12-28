@@ -11,6 +11,7 @@ import { getPdfFolder, setPdfFolder } from '../utils/pdfFolder';
 import { useToast } from '../context/ToastContext';
 import { useDatabase } from '../context/DatabaseContext';
 import { configSections, driveLabels } from '../utils/cloudConfig';
+import { useAccess } from '../hooks/useAccess';
 import '../styles-config.css';
 
 interface ConfigPageProps {
@@ -174,6 +175,12 @@ export const ConfigPage: React.FC<ConfigPageProps> = ({
 
   const missingGoogle =!settings.googleApiKey || !settings.googleDriveToken;
   const { cloud } = useDatabase();
+  const access = useAccess();
+  // Ligado grava true; desligado remove a chave (ausente = desligado, como em bancos antigos).
+  const handleOsFlowChange = (on: boolean) => {
+    const { osFlow: _removed, ...rest } = settings;
+    setSettings(on ? { ...rest, osFlow: true } : rest);
+  };
   const show = configSections({ cloud: !!cloud, role: cloud?.role, pdfAvailable });
   const drive = driveLabels(!!cloud);
 
@@ -272,6 +279,23 @@ export const ConfigPage: React.FC<ConfigPageProps> = ({
             <p className="cfg-help">É a tela que abre quando você liga o programa. Vale só para este computador.</p>
           </div>
         </div>
+
+        {access.can('settings.edit') && <div className="cfg-block">
+          <h4 className="cfg-subtitle">Etapas e laudo</h4>
+          <label className="config-check" htmlFor="cfg-os-flow">
+            <input
+              id="cfg-os-flow"
+              type="checkbox"
+              checked={settings.osFlow === true}
+              onChange={(e) => handleOsFlowChange(e.target.checked)}
+              aria-describedby="cfg-os-flow-help"
+            />
+            <span>Usar etapas nas ordens de serviço</span>
+          </label>
+          <p id="cfg-os-flow-help" className="cfg-help">
+            Mostra em que passo cada carro está (por exemplo, "Aguardando peça") e permite marcar a entrega. Vale para todos os aparelhos da oficina. Ligue só depois de atualizar todos eles.
+          </p>
+        </div>}
 
         <div className="cfg-block">
           <h4 className="cfg-subtitle">Quadro da Oficina</h4>

@@ -15,7 +15,8 @@ import { setPhotoTransport } from '../services/photoStore';
 import { describeSyncError, recoveryCopyContent, recoveryFileName, rejectionMessage } from '../sync/rejectMessages';
 import { createMoneyClient } from '../sync/moneyClient';
 import type { MoneyHttpResult, MoneyInvoke } from '../sync/moneyClient';
-import { createSupabaseTransport } from '../sync/supabaseRepo';
+import { createSupabaseTransport, fetchStageEvents } from '../sync/supabaseRepo';
+import { parseStageEvents } from '../services/stageHistory';
 import { realTimers, SyncEngine } from '../sync/syncEngine';
 import type { CloudInfo, RemotePatch, SyncStatus } from '../sync/syncEngine';
 import type { LoadStage } from '../utils/cloudStatus';
@@ -350,8 +351,13 @@ export const CloudDatabaseProvider: React.FC<CloudDatabaseProviderProps> = ({
     });
   }, [supabase, deviceId]);
 
+  const stageHistory = useCallback(
+    (osId: string) => fetchStageEvents(supabase, workshopId, osId).then(parseStageEvents, () => null),
+    [supabase, workshopId],
+  );
+
   const value = useMemo<DatabaseContextData>(() => {
-    const cloud: CloudInfo = { role, ...status, syncNow, money: moneyClient.run, moneyBusy, moneyBusyKeys, loadStage, firstPullFailed, retryFirstPull };
+    const cloud: CloudInfo = { role, ...status, syncNow, money: moneyClient.run, stageHistory, moneyBusy, moneyBusyKeys, loadStage, firstPullFailed, retryFirstPull };
     return {
       ledger, setLedger, workOrders, setWorkOrders, clients, setClients, catalogParts, setCatalogParts,
       catalogServices, setCatalogServices, catalogTechnicians, setCatalogTechnicians, appointments, setAppointments,
@@ -373,7 +379,7 @@ export const CloudDatabaseProvider: React.FC<CloudDatabaseProviderProps> = ({
     };
   }, [
     ledger, workOrders, clients, catalogParts, catalogServices, catalogTechnicians, appointments, auditLog, settings, setSettings,
-    loadStatus, status, lastSavedAt, localDirty, workshopId, role, noopSetDbPath, getMachineName, syncNow, moneyClient, moneyBusy, moneyBusyKeys, loadStage, firstPullFailed, retryFirstPull,
+    loadStatus, status, lastSavedAt, localDirty, workshopId, role, noopSetDbPath, getMachineName, syncNow, moneyClient, stageHistory, moneyBusy, moneyBusyKeys, loadStage, firstPullFailed, retryFirstPull,
   ]);
 
   return (

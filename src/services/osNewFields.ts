@@ -1,5 +1,6 @@
 import type { OSDiagnosis, OSStageMark, OSStatus, WorkOrder } from '../types';
 import { mergeById, pick3, stable } from '../utils/merge3';
+import { backInShop } from './osStage';
 
 // Fusão de 3 vias dos campos da 1ª onda (docs/PLANO-ONDA1.md): etapa, queixa, laudo, retorno, entrega, orçamento
 // enviado, aprovações e itens recusados. Pura. Regra comum: chave AUSENTE na edição = não mexeu (o app limpa gravando
@@ -85,6 +86,9 @@ export function applyNewFields(
   scalar('complaint', 'queixa');
   scalar('deliveredAt', 'entrega');
   scalar('quoteSentAt', 'envio do orçamento');
+  // O carro voltou para a oficina: a entrega não vale mais. Só quando o status muda nesta gravação ou a entrega é
+  // nova: sem isso, um salvar do Mecânico (que não pode gravar a entrega) seria recusado pelo servidor.
+  if (base.deliveredAt && backInShop(finalStatus) && (finalStatus !== current.status || !current.deliveredAt)) base.deliveredAt = null;
 
   if (edited.diagnosis !== undefined && !eq(rec(opened.diagnosis), rec(edited.diagnosis))) {
     const r = mergeFields(rec(opened.diagnosis), rec(edited.diagnosis), rec(current.diagnosis), ['by', 'at']);

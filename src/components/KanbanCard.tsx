@@ -12,6 +12,7 @@ import { useToast } from '../context/ToastContext';
 import { statusMoveNeedsInternet } from '../services/moneyOfflineView';
 import { MONEY_OFFLINE_TOAST } from '../utils/cloudStatus';
 import { ONLINE_ONLY_REASON } from './OnlineOnlyButton';
+import { stageBadge } from '../services/osStage';
 import { deliveryProgress, formatKm, nextStep, splitVehicle, statusClass } from '../services/kanbanCardView';
 
 interface KanbanCardProps {
@@ -32,6 +33,8 @@ interface KanbanCardProps {
   showPrices?: boolean;
   /** Sem finalizar/arquivar (Mecânico): some o passo para Finalizado, o Ctrl+clique e as ações de arquivo. Padrão: pode. */
   canManage?: boolean;
+  /** "Etapas e laudo" ligado: selo da etapa e ações de etapa e entrega. */
+  stageFlow?: boolean;
 }
 
 const CARD_HELP =
@@ -103,6 +106,7 @@ export const KanbanCard = React.memo(({
   targetMargin = DEFAULT_TARGET_MARGIN,
   showPrices = true,
   canManage = true,
+  stageFlow = false,
 }: KanbanCardProps) => {
   // Só abre com clique no "Mais" ou clique direito; o menu nem é montado enquanto está fechado.
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
@@ -136,6 +140,7 @@ export const KanbanCard = React.memo(({
 
   const marginBadge = showMargin ? getMarginBadge(os, targetMargin, formatMoney) : null;
   const delivery = deliveryProgress(os, today);
+  const stage = stageFlow ? stageBadge(os) : null;
   const nextAllowed = nextStep(status);
   const step = nextAllowed && (canManage || nextAllowed.to !== 'FINALIZADO') ? nextAllowed : null;
   const { model, plate } = splitVehicle(os.vehicle);
@@ -224,6 +229,10 @@ export const KanbanCard = React.memo(({
             {plate && <span className="kcard-plate" title="Placa">{plate}</span>}
           </div>
 
+          {stage && (
+            <span className={`stage-badge stage-badge--${stage.kind.toLowerCase().replace(/_/g, '-')}`}>{stage.label}</span>
+          )}
+
           {delivery && (
             <div className={`kcard-due kcard-due--${delivery.level}`} title={delivery.title}>
               <Icon name={delivery.level === 'atrasada' ? 'alerta' : 'calendario'} size={14} />
@@ -300,6 +309,7 @@ export const KanbanCard = React.memo(({
           onClose={closeMenu}
           canManage={canManage}
           showPrices={showPrices}
+          stageFlow={stageFlow}
         />
       )}
     </>

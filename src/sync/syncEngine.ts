@@ -1,3 +1,4 @@
+import type { StageEvent } from '../services/stageHistory';
 import type {
   Appointment, AuditEvent, CatalogItem, Client, LedgerEntry, Technician, WorkOrder, WorkshopSettings,
 } from '../types';
@@ -147,6 +148,8 @@ export interface CloudInfo extends SyncStatus {
   money?: (kind: MoneyKind, call: MoneyCall, opts?: MoneyRunOptions) => Promise<MoneyOutcome>;
   /** Há operação de dinheiro no ar (os botões mostram "Recebendo..."). */
   moneyBusy?: boolean;
+  /** Histórico de etapas de uma OS (`os_stage_events`). Só existe no provider da nuvem. Nunca lança; `null` = falhou. */
+  stageHistory?: (osId: string) => Promise<StageEvent[] | null>;
   /** Registros (`osId` ou `entryId`) com operação de dinheiro no ar: só o botão deles mostra "Recebendo...". */
   moneyBusyKeys?: readonly string[];
   /** Etapa de "Preparando este aparelho" enquanto os dados abrem (sem contagem: o motor não expõe). */

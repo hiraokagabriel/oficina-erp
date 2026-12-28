@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { WorkOrder, OSStatus } from '../types';
+import { WorkOrder, OSStatus, OSStage } from '../types';
+import { STAGE_LABELS, stageChoices, currentStage, canDeliver } from '../services/osStage';
 import { ContextMenu, MenuItem } from './ContextMenu';
 import { Icon } from './ui/Icon';
 import { useDatabase } from '../context/DatabaseContext';
@@ -32,6 +33,8 @@ export interface KanbanCardActions {
   onArchive?: (os: WorkOrder) => void;
   onRestore?: (os: WorkOrder) => void;
   onQuickFinish?: (id: string) => void;
+  onStage?: (id: string, stage: OSStage | null) => void;
+  onDelivery?: (id: string, delivered: boolean) => void;
 }
 
 export const openWhatsApp = async (os: WorkOrder) => {
@@ -80,10 +83,12 @@ interface KanbanCardMenuProps {
   canManage?: boolean;
   /** Papel sem preços não vê "Mostrar ao cliente" nem a OS impressa. */
   showPrices?: boolean;
+  /** "Etapas e laudo" ligado: mostra etapa e entrega. */
+  stageFlow?: boolean;
 }
 
 /** Menu de ações do cartão. Só é montado enquanto está aberto (botão "Mais" ou clique direito). */
-export const KanbanCardMenu = ({ os, status, actions, x, y, onClose, canManage = true, showPrices = true }: KanbanCardMenuProps) => {
+export const KanbanCardMenu = ({ os, status, actions, x, y, onClose, canManage = true, showPrices = true, stageFlow = false }: KanbanCardMenuProps) => {
   // Modo nuvem sem internet: o que mexe no caixa aparece cinza com o motivo (docs/NUVEM-UX.md 6.2). Modo arquivo: nunca.
   const cloud = useDatabase().cloud;
   const offline = cloud?.online === false;
@@ -99,6 +104,30 @@ export const KanbanCardMenu = ({ os, status, actions, x, y, onClose, canManage =
         ? { icon: ic('cadeado'), label: PRINT_ON_DESKTOP, onClick: () => addToast(PRINT_ON_DESKTOP, 'info') }
         : { icon: ic('imprimir'), label: showPrices ? 'Documentos...' : 'Imprimir vistoria', onClick: (origin) => actions.onDocuments(os, origin) },
     ];
+
+    const setStageAction = actions.onStage;
+    const delivery = actions.onDelivery;
+    if (stageFlow) {
+      const choices = stageChoices(os);
+      const current = currentStage(os);
+      if (setStageAction && choices.length > 0) {
+        list.push({
+          icon: ic('processos'),
+          label: 'Mudar etapa',
+          children: choices.map(id => ({
+            icon: id === current ? ic('check') : undefined,
+            label: `${id ? STAGE_LABELS[id] : 'Sem etapa'}${id === current ? ' (atual)' : ''}`,
+            onClick: () => setStageAction(os.id, id),
+          })),
+        });
+      }
+      // Entrega é da Recepção e do Dono (mesma régua de `canManage`).
+      if (delivery && canManage && canDeliver(os)) {
+        list.push({ icon: ic('check'), label: 'Marcar como entregue', onClick: () => delivery(os.id, true), variant: 'success' });
+      } else if (delivery && canManage && os.deliveredAt) {
+        list.push({ icon: ic('voltar'), label: 'Desfazer entrega', onClick: () => delivery(os.id, false) });
+      }
+    }
 
     const show = actions.onShowClient;
     if (show && showPrices) {
@@ -133,7 +162,7 @@ export const KanbanCardMenu = ({ os, status, actions, x, y, onClose, canManage =
     }
 
     return list;
-  }, [os, status, actions, canManage, showPrices, offline, phone, addToast]);
+  }, [os, status, actions, canManage, showPrices, stageFlow, offline, phone, addToast]);
 
   return <ContextMenu x={x} y={y} items={items} onClose={onClose} />;
 };

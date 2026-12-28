@@ -71,7 +71,7 @@ describe('2 aparelhos (mergeOSRecord)', () => {
     mergeOSRecord(base, { ...base, ...mine }, { ...base, ...theirs })!;
 
   it.each(KEYS)('%s mudado só aqui ou só lá sobrevive à mudança de outro campo', k => {
-    const base = baseOS();
+    const base = baseOS(k === 'deliveredAt' ? { status: 'AGUARDANDO_PAGAMENTO' } : {});
     const change = { [k]: NEW[k] } as Partial<WorkOrder>;
     const other: Partial<WorkOrder> = { publicNotes: 'outra' };
     for (const r of [merge(base, change, other), merge(base, other, change)]) {
@@ -251,9 +251,9 @@ describe('salvar, finalizar, parcelar e reabrir locais não descartam os campos'
   it('finalizar, parcelar e reabrir', () => {
     const config = { totalAmount: 10000, installments: 2, installmentAmount: 5000, lastInstallmentAmount: 5000, firstPaymentDate: '2026-12-01', groupId: 'g', description: 'p' };
     for (const out of [finalizeOSSingle(os()).os, applyInstallmentToOS(os(), config, 'e1'), reopenOS(os(), 'APROVADO')]) {
-      expect(pick(out)).toEqual({ ...NEW, stage: null });
+      expect(pick(out)).toEqual({ ...NEW, stage: null, ...(out.status === 'APROVADO' ? { deliveredAt: null } : {}) });
     }
-    expect(pick(reopenOS(os()))).toEqual(NEW); // mesmo status da etapa: fica
+    expect(pick(reopenOS(os()))).toEqual({ ...NEW, deliveredAt: null }); // mesmo status da etapa: ela fica; entrega sai
   });
   it('toda mudança de status limpa a etapa antiga, sem inventar a chave', () => {
     const moved = statusChangeEffects(os(), 'APROVADO');
@@ -283,7 +283,7 @@ describe('money no servidor', () => {
     for (const [kind, payload] of cases) {
       const r = await run(kind, payload);
       expect(r.status, kind).toBe(200);
-      expect(pick(r.back), kind).toEqual({ ...NEW, stage: null });
+      expect(pick(r.back), kind).toEqual({ ...NEW, stage: null, ...(kind === 'os.status' ? { deliveredAt: null } : {}) });
     }
   });
 
@@ -336,5 +336,25 @@ describe('cópias antigas (v5)', () => {
     expect(r.from).toBe(5);
     expect(r.db.meta?.schemaVersion).toBe(6);
     expect(r.db.workOrders).toEqual(v5.workOrders);
+  });
+});
+
+describe('entrega e volta para a oficina (fusão)', () => {
+  const open: WorkOrder = { ...baseOS(), status: 'AGUARDANDO_PAGAMENTO' };
+  const delivered: WorkOrder = { ...open, deliveredAt: AT };
+
+  it('outro aparelho marcou a entrega e o status que fica é de oficina: entrega sai', () => {
+    const r = mergeOSEdit({ drafts: undefined, opened: open, edited: { ...open, status: 'EM_SERVICO' }, current: delivered, finalStatus: 'EM_SERVICO' });
+    expect(r.ok && r.base.deliveredAt).toBeNull();
+  });
+  it('marquei a entrega e o servidor já voltou para a oficina: entrega não entra', () => {
+    const r = mergeOSEdit({ drafts: undefined, opened: open, edited: delivered, current: { ...open, status: 'EM_SERVICO' } });
+    expect(r.ok && r.base.deliveredAt).toBeFalsy();
+  });
+  it('status de cobrança mantém a entrega; sem a chave, não inventa', () => {
+    const kept = mergeOSEdit({ drafts: undefined, opened: open, edited: delivered, current: open });
+    expect(kept.ok && kept.base.deliveredAt).toBe(AT);
+    const none = mergeOSEdit({ drafts: undefined, opened: open, edited: open, current: { ...open, status: 'EM_SERVICO' } });
+    expect(none.ok && 'deliveredAt' in none.base).toBe(false);
   });
 });

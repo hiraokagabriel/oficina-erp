@@ -22,6 +22,7 @@ import { AdvancesList } from '../components/AdvancesList';
 import { AdvanceRow, advanceRowsToPayload, buildAdvanceRows, firstInvalidAdvanceRow, advanceTotals } from '../services/advancesDraft';
 import { isAdvanceSyncLocked } from '../services/osFinanceService';
 import { OSPhotos } from '../components/OSPhotos';
+import { OSStagePanel } from '../components/OSStagePanel';
 import { useDatabase } from '../context/DatabaseContext';
 import { useAccess } from '../hooks/useAccess';
 import { FINALIZED_OFFLINE_LOCK, itemsLockedOffline } from '../services/moneyOfflineView';
@@ -128,7 +129,8 @@ export const OSModal: React.FC<OSModalProps> = ({
   const advancesLocked = !!editingOS && isAdvanceSyncLocked(editingOS);
 
   // Fotos (schema v5): o arquivo vai para o disco ao escolher; os metadados ficam neste rascunho até Salvar.
-  const { dbPath, readOnly, cloud } = useDatabase();
+  const { dbPath, readOnly, cloud, settings } = useDatabase();
+  const stageOS = settings?.osFlow === true && editingOS ? workOrders.find(o => o.id === editingOS.id) ?? editingOS : null;
   // Nuvem sem internet: OS finalizada/lançada trava itens e preços (mexe no caixa). O resto da OS continua editável.
   const itemsLocked = itemsLockedOffline(cloud?.online !== false, editingOS);
   const [photos, setPhotos] = useState<OSPhoto[]>([]);
@@ -643,6 +645,8 @@ export const OSModal: React.FC<OSModalProps> = ({
               </div>
             </section>
 
+            {stageOS && <OSStagePanel os={stageOS} />}
+
             <section className="osm-section" aria-labelledby="osm-h-cliente">
               <h3 id="osm-h-cliente" className="osm-h"><Icon name="clientes" size={18} /> Cliente e veículo</h3>
               <dl className="osm-field-kv">
@@ -1068,6 +1072,8 @@ export const OSModal: React.FC<OSModalProps> = ({
             </div>
           )}
         </section>
+
+        {stageOS && <OSStagePanel os={stageOS} />}
 
         {/* 4. FOTOS */}
         <section className="osm-section" aria-labelledby="osm-h-fotos">

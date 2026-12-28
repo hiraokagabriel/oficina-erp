@@ -18,6 +18,8 @@ interface ProcessPageProps {
   onEdit?: (os: WorkOrder) => void;
   /** Abre a tela já com o filtro "Só atrasadas" ligado (botão "Ver todas" do Painel Hoje). */
   initialOnlyLate?: boolean;
+  /** "Etapas e laudo" ligado: selo da etapa em cada linha. */
+  stageFlow?: boolean;
 }
 
 type SortKey = 'osNumber' | 'clientName' | 'createdAt' | 'total' | 'paymentDate' | 'expectedDate';
@@ -53,7 +55,7 @@ interface Group {
 
 type PendingFocus = { kind: 'row'; id: string } | { kind: 'more'; status: OSStatus } | null;
 
-export const ProcessPage: React.FC<ProcessPageProps> = ({ workOrders, onOpenNew, onUpdateStatus, onEdit, initialOnlyLate = false }) => {
+export const ProcessPage: React.FC<ProcessPageProps> = ({ workOrders, onOpenNew, onUpdateStatus, onEdit, initialOnlyLate = false, stageFlow = false }) => {
   const access = useAccess();
   const showPrices = access.os.canSeePrices;
   const canCreate = access.can('os.create');
@@ -386,6 +388,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ workOrders, onOpenNew,
                               onUpdateStatus={handleStatus}
                               showPrices={showPrices}
                               statuses={statusesByCurrent[os.status]}
+                              stageFlow={stageFlow}
                             />
                           ))}
                         </tbody>

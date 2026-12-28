@@ -40,6 +40,14 @@ const cols = (table: CloudTable): string => (table === 'ledger' ? `${COLUMNS}, o
 /** Valor entre aspas para o filtro `or` do PostgREST (o id pode ter vírgula ou parêntese). */
 const quoted = (v: string): string => `"${v.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
+/** Histórico de etapas de uma OS: fora do motor de sync, só leitura e sob demanda. */
+export async function fetchStageEvents(supabase: SupabaseClient, ws: string, osId: string): Promise<unknown[]> {
+  const res = await supabase.from('os_stage_events').select('id, at, to_status, to_stage, client_at')
+    .eq('workshop_id', ws).eq('os_id', osId).order('id', { ascending: false }).limit(100);
+  if (res.error) throw toTransportError(res.error, res.status);
+  return (res.data ?? []) as unknown[];
+}
+
 let channelSeq = 0;
 
 export function createSupabaseTransport(supabase: SupabaseClient): Transport {

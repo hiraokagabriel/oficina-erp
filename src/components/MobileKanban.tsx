@@ -6,6 +6,8 @@ import { Icon } from './ui/Icon';
 import { STATUS_ICON, statusClass } from '../services/kanbanCardView';
 import { PHONE_CHIPS, buildPlateOf, chipCounts, emptyChipText, filterWorkOrders, initialChip } from '../services/mobileKanban';
 import { usePagination } from '../hooks/usePagination';
+import { matchesStageFilter, type StageFilter } from '../services/osStage';
+import { StageFilterSelect } from './StageFilterSelect';
 import { getPhoneChip, setPhoneChip } from '../utils/uiPrefs';
 import { useDatabase } from '../context/DatabaseContext';
 
@@ -19,16 +21,20 @@ interface MobileKanbanProps {
   showMargin: boolean;
   showPrices: boolean;
   canManage: boolean;
+  stageFlow: boolean;
 }
 
 /** Quadro do celular: busca, chips de status e lista em coluna única. Sem arrastar (o status muda dentro da OS). */
-export default function MobileKanban({ workOrders, actions, formatMoney, onStatusChange, today, targetMargin, showMargin, showPrices, canManage }: MobileKanbanProps) {
+export default function MobileKanban({ workOrders, actions, formatMoney, onStatusChange, today, targetMargin, showMargin, showPrices, canManage, stageFlow }: MobileKanbanProps) {
   const { cloud, clients } = useDatabase();
   const role = cloud?.role;
   const [chip, setChip] = useState<OSStatus>(() => initialChip(getPhoneChip(), role));
   const [term, setTerm] = useState('');
+  const [stageFilterState, setStageFilter] = useState<StageFilter>('ALL');
+  const stageFilter: StageFilter = stageFlow ? stageFilterState : 'ALL';
+  useEffect(() => { if (!stageFlow) setStageFilter('ALL'); }, [stageFlow]);
 
-  const counts = useMemo(() => chipCounts(workOrders), [workOrders]);
+  const counts = useMemo(() => chipCounts(workOrders.filter((o) => matchesStageFilter(o, stageFilter))), [workOrders, stageFilter]);
   const plateOf = useMemo(() => buildPlateOf(clients ?? []), [clients]);
   const searching = term.trim() !== '';
 
@@ -36,8 +42,8 @@ export default function MobileKanban({ workOrders, actions, formatMoney, onStatu
   const list = useMemo(() => {
     const open = workOrders.filter((o) => o.status !== 'ARQUIVADO');
     const base = searching ? filterWorkOrders(open, term.trim(), plateOf) : open.filter((o) => o.status === chip);
-    return [...base].sort((a, b) => b.osNumber - a.osNumber);
-  }, [workOrders, term, searching, chip, plateOf]);
+    return base.filter((o) => matchesStageFilter(o, stageFilter)).sort((a, b) => b.osNumber - a.osNumber);
+  }, [workOrders, term, searching, chip, plateOf, stageFilter]);
 
   const { paginatedItems, loadMore, hasMore, totalItems } = usePagination({ items: list, itemsPerPage: 30 });
 
@@ -92,13 +98,15 @@ export default function MobileKanban({ workOrders, actions, formatMoney, onStatu
         ))}
       </div>
 
+      {stageFlow && <StageFilterSelect id="mk-stage" value={stageFilter} onChange={setStageFilter} />}
+
       {searching && <div className="mk-found" role="status">{totalItems} {totalItems === 1 ? 'OS encontrada' : 'OS encontradas'}</div>}
 
       <div className="mk-list">
         {list.length === 0 ? (
           <div className="empty-state kanban-empty">
             <Icon name={searching ? 'buscar' : STATUS_ICON[chip]} size={40} className="empty-state-icon" />
-            <p className="empty-state-title">{searching ? 'Nenhuma OS encontrada.' : emptyChipText(chip)}</p>
+            <p className="empty-state-title">{searching || stageFilter !== 'ALL' ? 'Nenhuma OS encontrada.' : emptyChipText(chip)}</p>
           </div>
         ) : (
           paginatedItems.map((os) => (
@@ -114,6 +122,7 @@ export default function MobileKanban({ workOrders, actions, formatMoney, onStatu
               targetMargin={targetMargin}
               showPrices={showPrices}
               canManage={canManage}
+              stageFlow={stageFlow}
             />
           ))
         )}

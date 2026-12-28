@@ -29,6 +29,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, items, onClose }
   const [position, setPosition] = useState({ x, y });
   // Só Esc/Tab devolvem o foco ao botão de origem; ao escolher uma ação (que pode abrir outra janela) ou clicar fora, não se disputa o foco.
   const restoreFocusRef = useRef(false);
+  // Item escolhido: o foco volta ao botão só se a ação não o levou para outro lugar (ex.: abriu uma janela).
+  const chosenRef = useRef(false);
   // Lido na 1ª renderização (não no efeito): o StrictMode remonta o efeito e o foco já estaria no menu.
   const [origin] = useState(() => document.activeElement as HTMLElement | null);
   // Índice do item com submenu aberto; `focusChildRef` pede foco no 1º filho após abrir por seta direita.
@@ -63,7 +65,16 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, items, onClose }
   // Teclado: o foco entra no primeiro item ao abrir e volta ao botão de origem ao fechar.
   useEffect(() => {
     menuRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    return () => { if (restoreFocusRef.current && origin?.isConnected) origin.focus?.(); };
+    return () => {
+      if (restoreFocusRef.current && origin?.isConnected) origin.focus?.();
+      if (!chosenRef.current) return;
+      chosenRef.current = false;
+      setTimeout(() => {
+        const active = document.activeElement;
+        const modal = document.querySelector('[aria-modal="true"]');
+        if (origin?.isConnected && (!active || active === document.body) && (!modal || modal.contains(origin))) origin.focus?.();
+      }, 0);
+    };
   }, [origin]);
 
   useEffect(() => {
@@ -266,7 +277,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, items, onClose }
             {renderButton(item, {
               onActivate: hasChildren
                 ? () => setOpenIdx(prev => (prev === index ? null : index))
-                : () => { item.onClick?.(origin); onClose(); },
+                : () => { chosenRef.current = true; item.onClick?.(origin); onClose(); },
               parentIndex: hasChildren ? index : undefined,
               expanded: hasChildren ? expanded : undefined,
             })}
@@ -274,7 +285,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, items, onClose }
               <div role="group" data-sub-of={index} style={{ marginLeft: 22, borderLeft: '2px solid var(--border)', paddingLeft: 4 }}>
                 {item.children!.map((child, ci) => child.label ? (
                   <React.Fragment key={ci}>
-                    {renderButton(child, { onActivate: () => { child.onClick?.(origin); onClose(); } })}
+                    {renderButton(child, { onActivate: () => { chosenRef.current = true; child.onClick?.(origin); onClose(); } })}
                   </React.Fragment>
                 ) : null)}
               </div>

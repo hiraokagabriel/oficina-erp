@@ -13,7 +13,7 @@ import type { NavId } from './services/accessView';
 import { initialPhoneTab, isPhoneTab } from './services/mobileNav';
 import { usePhoneLayout } from './hooks/usePhoneLayout';
 import { applyFieldSave } from './services/fieldOSSave';
-import { stageReset } from './services/osStage';
+import { stageReset, setStage, canDeliver, markDelivered, undoDelivery } from './services/osStage';
 import { canTriggerNewOSShortcut } from './utils/shortcuts';
 import { updateClientCascading, updateCatalogItemCascading, updateTechnicianCascading } from './services/cascadeService';
 import { uploadToDrive } from './services/googleDrive';
@@ -81,7 +81,7 @@ import { appointmentToOSDraft, OSDraftFromAppointment } from './services/schedul
 import type { AppointmentModalMode } from './modals/AppointmentModal';
 import type { Appointment } from './types';
 import { readOnlyBlock } from './utils/readOnlyGuard';
-import { LedgerEntry, WorkOrder, Client, CatalogItem, OSStatus, Technician, InstallmentConfig, OSModalPayload } from './types';
+import { LedgerEntry, WorkOrder, Client, CatalogItem, OSStatus, OSStage, Technician, InstallmentConfig, OSModalPayload } from './types';
 
 type PendingAction =
   | { type: 'ARCHIVE_OS' | 'FINISH_OS_FINANCIAL'; data: WorkOrder }
@@ -311,6 +311,27 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
 
     SoundFX.pop();
     onDone?.();
+  };
+
+  // Etapa e entrega (só aparecem com "Etapas e laudo" ligado). Gravam na OS atual; nunca mexem em status ou caixa.
+  const handleSetStage = (osId: string, id: OSStage | null) => {
+    if (guardReadOnly()) return;
+    const now = new Date().toISOString();
+    setWorkOrders(prev => prev.map(o => o.id === osId ? { ...o, ...setStage(o, id, now) } : o));
+  };
+
+  const handleDelivery = (osId: string, delivered: boolean) => {
+    if (guardReadOnly()) return;
+    if (!access.can('os.editFields')) return;
+    const os = workOrders.find(o => o.id === osId);
+    if (!os) return;
+    if (delivered ? !canDeliver(os) : !os.deliveredAt) {
+      addToast('A OS mudou. Confira a situação dela.', 'info');
+      return;
+    }
+    const now = new Date().toISOString();
+    setWorkOrders(prev => prev.map(o => o.id === osId ? { ...o, ...(delivered ? markDelivered(o, now) : undoDelivery(o)) } : o));
+    addToast(delivered ? 'Carro marcado como entregue.' : 'Entrega desfeita.', 'success');
   };
 
   const handleSaveOSModal = (data: OSModalPayload) => {
@@ -847,10 +868,10 @@ Abrir OS?`)) {
     setPendingAction({ type: 'DELETE_OS', data: os, message: plan.message });
   };
 
-  const kanbanRef = useRef({ workOrders, handleUpdateStatus, requestSummary, requestDeleteOS });
+  const kanbanRef = useRef({ workOrders, handleUpdateStatus, requestSummary, requestDeleteOS, handleSetStage, handleDelivery });
   // Atualizado após o commit do render (um render descartado não deixa handlers de estado não confirmado).
   useLayoutEffect(() => {
-    kanbanRef.current = { workOrders, handleUpdateStatus, requestSummary, requestDeleteOS };
+    kanbanRef.current = { workOrders, handleUpdateStatus, requestSummary, requestDeleteOS, handleSetStage, handleDelivery };
   });
 
   const kanbanStatusChange = useCallback(
@@ -902,6 +923,8 @@ Abrir OS?`)) {
     onArchive: (os: WorkOrder) => setPendingAction({ type: 'ARCHIVE_OS', data: os }),
     onRestore: (os: WorkOrder) => kanbanRef.current.handleUpdateStatus(os.id, 'ORCAMENTO'),
     onQuickFinish: (id: string) => kanbanRef.current.handleUpdateStatus(id, 'FINALIZADO'),
+    onStage: (id: string, stage: OSStage | null) => kanbanRef.current.handleSetStage(id, stage),
+    onDelivery: (id: string, delivered: boolean) => kanbanRef.current.handleDelivery(id, delivered),
   }), []);
 
   // Importa um backup: valida, migra (com backup do arquivo original) e só então troca os dados.
@@ -1219,6 +1242,7 @@ Abrir OS?`)) {
                 onUpdateStatus={kanbanStatusChange}
                 onEdit={kanbanActions.onEdit}
                 initialOnlyLate={processOnlyLate}
+                stageFlow={settings.osFlow === true}
               />
             )}
 

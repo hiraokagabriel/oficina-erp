@@ -7,6 +7,8 @@ import { usePagination } from '../hooks/usePagination';
 import { InfiniteScroll } from './InfiniteScroll';
 import { Icon } from './ui/Icon';
 import { STATUS_ICON, shouldIgnoreStep, statusClass } from '../services/kanbanCardView';
+import { matchesStageFilter, type StageFilter } from '../services/osStage';
+import { StageFilterSelect } from './StageFilterSelect';
 import { toLocalDay } from '../services/receivables';
 import { useAccess } from '../hooks/useAccess';
 import { useToast } from '../context/ToastContext';
@@ -98,6 +100,7 @@ const KanbanColumn = React.memo(
     canManage,
     lockedHint,
     offlineHint,
+    stageFlow,
   }: {
     status: OSStatus;
     workOrders: WorkOrder[];
@@ -113,6 +116,7 @@ const KanbanColumn = React.memo(
     lockedHint: boolean;
     /** Arrastando sem internet: a coluna Finalizado mostra "Precisa de internet" (a soltura é recusada com toast). */
     offlineHint?: boolean;
+    stageFlow: boolean;
   }) => {
     const sortedList = useMemo(() => {
       return workOrders
@@ -179,6 +183,7 @@ const KanbanColumn = React.memo(
                     targetMargin={targetMargin}
                     showPrices={showPrices}
                     canManage={canManage}
+                    stageFlow={stageFlow}
                   />
                 ))}
               </InfiniteScroll>
@@ -196,7 +201,12 @@ export const KanbanBoard = React.memo<KanbanBoardProps>(
     const [technicianFilter, setTechnicianFilter] = useState<'ALL' | 'NONE' | string>('ALL');
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
     const access = useAccess();
-    const cloudInfo = useDatabase().cloud;
+    const { cloud: cloudInfo, settings } = useDatabase();
+    const stageFlow = settings?.osFlow === true;
+    const [stageFilterState, setStageFilter] = useState<StageFilter>('ALL');
+    // Desligado na Configuração (até por outro aparelho): o filtro escolhido antes não vale.
+    const stageFilter: StageFilter = stageFlow ? stageFilterState : 'ALL';
+    useEffect(() => { if (!stageFlow) setStageFilter('ALL'); }, [stageFlow]);
     const cloudOnline = cloudInfo?.online !== false;
     const phone = useIsPhoneLayout();
     const { addToast } = useToast();
@@ -254,10 +264,12 @@ export const KanbanBoard = React.memo<KanbanBoardProps>(
         }
       }
 
+      if (stageFilter !== 'ALL') base = base.filter(os => matchesStageFilter(os, stageFilter));
+
       if (!searchTerm) return base;
 
       return filterWorkOrders(base, searchTerm);
-    }, [workOrders, searchTerm, technicianFilter]);
+    }, [workOrders, searchTerm, technicianFilter, stageFilter]);
 
     const activeWorkOrder = useMemo(
       () => workOrders.find((os) => os.id === activeId),
@@ -381,6 +393,7 @@ export const KanbanBoard = React.memo<KanbanBoardProps>(
             showMargin={marginAllowed}
             showPrices={showPrices}
             canManage={canManage}
+            stageFlow={stageFlow}
           />
         </Suspense>
       );
@@ -397,6 +410,7 @@ export const KanbanBoard = React.memo<KanbanBoardProps>(
       today,
       showPrices,
       canManage,
+      stageFlow,
       lockedHint: activeId !== null && !access.can('os.finalize'),
       offlineHint: finalizeColumnHint({ dragging: activeId !== null, canFinalize: access.can('os.finalize'), online: cloudOnline }) === 'offline',
     };
@@ -437,6 +451,8 @@ export const KanbanBoard = React.memo<KanbanBoardProps>(
               ))}
             </select>
           </div>
+
+          {stageFlow && <StageFilterSelect id="kanban-stage" value={stageFilter} onChange={setStageFilter} />}
 
           <div className="filter-stats">
             Mostrando <strong>{filteredWorkOrders.length}</strong> de {workOrders.length} ordens
@@ -519,6 +535,7 @@ export const KanbanBoard = React.memo<KanbanBoardProps>(
                   showMargin={marginAllowed}
                   showPrices={showPrices}
                   canManage={canManage}
+                  stageFlow={stageFlow}
                   isDragging
                   targetMargin={targetMargin}
                 />

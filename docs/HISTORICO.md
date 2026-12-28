@@ -2,6 +2,12 @@
 
 Registro curto do que foi feito em cada sessão de trabalho, para consulta futura. Cada entrada diz o que aconteceu, o que ficou diferente do que se esperava e onde achar o detalhe no próprio repositório. Entradas novas vão no topo. Planejamento fica em `docs/PROXIMOS-PASSOS.md`; estado da nuvem em `docs/NUVEM-ESTADO.md`; versões em `docs/VERSOES.md`.
 
+## 2026-12-28: revisão do workflow e 1ª onda, "o carro na OS" (branch `feat/onda1-etapas`)
+
+Comparou-se o workflow da oficina (artifacts do dono) com o programa (`docs/REVISAO-WORKFLOW.md`) e planejou-se a 1ª onda (`docs/PLANO-ONDA1.md`). Implementadas R0 a R6: garantia de 90 dias ou 10.000 km; histórico de etapas no servidor; schema local v6; etapas no quadro e entrega; queixa e laudo; aprovação do cliente e itens recusados. Quase tudo atrás de `settings.osFlow` (desligado = como antes). Decisões do dono: pós-venda em 3 ou 7 dias; quem compra anota o preço e a administração lança; a Recepção passa a ver custo (rodada ainda não feita).
+
+Revisões acharam e a branch corrigiu: item recusado e devolvido cobrado em dobro com 2 aparelhos; data de entrega antiga voltando; "Salvar" do Mecânico apagando foto e km de outro aparelho (este último **existe na produção 0.3.0**). Verificado no navegador, na nuvem de teste, com oficina sintética. Nada no projeto real. Como retomar: `docs/CONTINUAR.md`.
+
 ## 2026-12-15 (noite, 2): ampliar o impresso (branch `feat/impressos-zoom`)
 
 Clicar na pré-visualização de um cartão da aba Impressos abre `TemplateZoomModal`: uma unidade (uma ficha, em tamanho real e ampliada para caber na janela) ou a folha inteira, para conferir o que vai sair na impressora. `buildSheet` passou a devolver também `unitHtml` e `unitMm` (a célula da grade, sem margem). Só leitura: nada é gravado e nada é impresso por essa janela. **Não verificado:** a janela no app aberto (só as unidades em HTML renderizado pelo Edge e os testes).

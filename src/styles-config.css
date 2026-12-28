@@ -20,12 +20,17 @@
 .cfg-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
 .cfg-theme {
   display: flex; flex-direction: column; gap: var(--sp-3); text-align: left; padding: var(--sp-4);
-  min-height: var(--control-h); font-family: inherit; color: var(--text); cursor: pointer;
+  font-family: inherit; color: var(--text);
   background: var(--surface-2); border: 2px solid var(--border-strong); border-radius: var(--radius-lg);
 }
-.cfg-theme:hover { background: var(--surface-3); }
 .cfg-theme.is-active { border-color: var(--accent); background: var(--accent-soft); }
-.cfg-theme:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.cfg-theme-pick {
+  display: flex; flex-direction: column; gap: var(--sp-3); text-align: left; padding: 0; margin: 0;
+  min-height: var(--control-h); font-family: inherit; color: inherit; cursor: pointer; background: transparent; border: 0;
+}
+.cfg-theme-pick:hover .cfg-theme-name { text-decoration: underline; }
+.cfg-theme-pick:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-sm); }
+.cfg-theme-mode { align-self: flex-start; }
 .cfg-theme-preview {
   position: relative; display: block; height: 76px; border: 1px solid; border-radius: var(--radius-md); overflow: hidden;
 }

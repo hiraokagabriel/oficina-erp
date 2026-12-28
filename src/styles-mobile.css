@@ -190,3 +190,4 @@
 [data-layout="phone"] .crm-head { padding: var(--sp-4); }
 [data-layout="phone"] .crm-head-actions { width: 100%; }
 [data-layout="phone"] .crm-head-actions .btn { flex: 1 1 130px; justify-content: center; min-height: var(--control-h); text-decoration: none; }
+.mobile-sheet-group .segmented + .segmented { margin-top: var(--sp-2); }

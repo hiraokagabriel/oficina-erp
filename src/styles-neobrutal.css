@@ -8,28 +8,9 @@
    ========================================================================== */
 
 [data-skin="neobrutal"] {
-  --nb-ink: #161A1F;
   --nb-shadow: 4px 4px 0 var(--nb-ink);
   --nb-shadow-sm: 2px 2px 0 var(--nb-ink);
-
-  --border: #161A1F;
-  --border-strong: #161A1F;
-  --surface-3: #DDE3E8;
-
-  --accent: #2B4A72;
-  --accent-hover: #1F3857;
-  --accent-soft: #CFE0F5;
-  --accent-text: #1F3857;
-  --focus-ring: #161A1F;
-
-  /* chapadas e vivas; o texto sobre elas é sempre o preto da tinta */
-  --nb-orcamento: #7DD3FC;
-  --nb-aprovado: #5EEAD4;
-  --nb-servico: #FDBA74;
-  --nb-aguardando: #F9A8D4;
-  --nb-finalizado: #86EFAC;
-  --nb-atrasado: #FCA5A5;
-  --nb-amarelo: #FDE047;
+  --nb-amarelo: #FDE047;          /* destaque de hover e logo; o texto sobre ele é sempre --nb-on-fill */
 
   --radius-sm: 3px;
   --radius-md: 4px;
@@ -41,6 +22,30 @@
   --shadow-color: transparent;
   --glass-border: transparent;
   --btn-highlight: 0 0 0 0 transparent;
+}
+
+/* CLARO: tinta preta, status em cores chapadas e vivas */
+[data-skin="neobrutal"][data-theme="pastel"] {
+  --nb-ink: #161A1F;
+  --nb-on-fill: #161A1F;
+  --nb-focus-bg: #FFFBE0;
+
+  --border: #161A1F;
+  --border-strong: #161A1F;
+  --surface-3: #DDE3E8;
+
+  --accent: #2B4A72;
+  --accent-hover: #1F3857;
+  --accent-soft: #CFE0F5;
+  --accent-text: #1F3857;
+  --focus-ring: #161A1F;
+
+  --nb-orcamento: #7DD3FC;
+  --nb-aprovado: #5EEAD4;
+  --nb-servico: #FDBA74;
+  --nb-aguardando: #F9A8D4;
+  --nb-finalizado: #86EFAC;
+  --nb-atrasado: #FCA5A5;
 
   --status-orcamento-bg: var(--nb-orcamento);
   --status-aprovado-bg: var(--nb-aprovado);
@@ -54,6 +59,16 @@
   --status-aguardando-pagamento-text: var(--nb-ink);
   --status-finalizado-text: var(--nb-ink);
   --status-atrasado-text: var(--nb-ink);
+}
+
+/* ESCURO: tinta clara nas bordas e sombras; o resto (dourado, status) vem do tema escuro */
+[data-skin="neobrutal"][data-theme="dark"] {
+  --nb-ink: #ECECEE;
+  --nb-on-fill: #0B0B0D;
+  --nb-focus-bg: #2A2410;
+
+  --border: #6F707B;
+  --border-strong: #ECECEE;
 }
 
 /* Títulos pesados e em caixa alta */
@@ -77,9 +92,9 @@
 [data-skin="neobrutal"] .sidebar .logo-text {
   font-family: "Arial Black", "Segoe UI Black", "Segoe UI", sans-serif; font-weight: 900; letter-spacing: 0;
   padding: 4px 10px; border: 3px solid var(--nb-ink); border-radius: var(--radius-md);
-  background: var(--nb-amarelo); color: var(--nb-ink); box-shadow: var(--nb-shadow-sm); font-size: 1.15rem;
+  background: var(--nb-amarelo); color: var(--nb-on-fill); box-shadow: var(--nb-shadow-sm); font-size: 1.15rem;
 }
-[data-skin="neobrutal"] .sidebar .logo-highlight { color: var(--nb-ink); }
+[data-skin="neobrutal"] .sidebar .logo-highlight { color: var(--nb-on-fill); }
 [data-skin="neobrutal"] .sidebar .side-collapse { display: none; }
 [data-skin="neobrutal"] .sidebar .nav-menu {
   flex: 1; min-width: 0; flex-direction: row; align-items: center; gap: 2px;
@@ -91,7 +106,7 @@
   border: 2px solid transparent; border-radius: var(--radius-md);
   color: var(--nb-ink); font-weight: 800; text-transform: uppercase; font-size: var(--fs-xs); letter-spacing: 0.01em;
 }
-[data-skin="neobrutal"] .sidebar .side-link:hover { background: var(--nb-amarelo); border-color: var(--nb-ink); color: var(--nb-ink); }
+[data-skin="neobrutal"] .sidebar .side-link:hover { background: var(--nb-amarelo); border-color: var(--nb-ink); color: var(--nb-on-fill); }
 [data-skin="neobrutal"] .sidebar .side-link[aria-current="page"],
 [data-skin="neobrutal"] .sidebar-collapsed .side-link[aria-current="page"] {
   background: var(--accent); color: var(--on-accent); border-color: var(--nb-ink); box-shadow: var(--nb-shadow-sm);
@@ -118,7 +133,7 @@
 [data-skin="neobrutal"] .btn:hover:not(:disabled), [data-skin="neobrutal"] .btn-secondary:hover:not(:disabled),
 [data-skin="neobrutal"] .btn-ghost:hover:not(:disabled), [data-skin="neobrutal"] .btn-danger:hover:not(:disabled),
 [data-skin="neobrutal"] .btn-success:hover:not(:disabled) { box-shadow: var(--nb-shadow); border-color: var(--nb-ink); }
-[data-skin="neobrutal"] .btn-secondary:hover:not(:disabled), [data-skin="neobrutal"] .btn-ghost:hover:not(:disabled) { background: var(--nb-amarelo); }
+[data-skin="neobrutal"] .btn-secondary:hover:not(:disabled), [data-skin="neobrutal"] .btn-ghost:hover:not(:disabled) { background: var(--nb-amarelo); color: var(--nb-on-fill); }
 [data-skin="neobrutal"] .btn:active:not(:disabled), [data-skin="neobrutal"] .btn-secondary:active:not(:disabled),
 [data-skin="neobrutal"] .btn-ghost:active:not(:disabled), [data-skin="neobrutal"] .btn-danger:active:not(:disabled),
 [data-skin="neobrutal"] .btn-success:active:not(:disabled) { box-shadow: 0 0 0 var(--nb-ink); transform: translate(2px, 2px); }
@@ -130,7 +145,7 @@
   border: 2px solid var(--nb-ink); background: var(--surface-1); color: var(--nb-ink); border-radius: var(--radius-md);
 }
 [data-skin="neobrutal"] input:focus-visible, [data-skin="neobrutal"] select:focus-visible, [data-skin="neobrutal"] textarea:focus-visible {
-  outline: 3px solid var(--nb-ink); outline-offset: 1px; box-shadow: var(--nb-shadow-sm); background: #FFFBE0;
+  outline: 3px solid var(--nb-ink); outline-offset: 1px; box-shadow: var(--nb-shadow-sm); background: var(--nb-focus-bg);
 }
 
 /* ---------- JANELAS E CARTÕES ---------- */
@@ -146,10 +161,10 @@
 /* ---------- ETIQUETAS E CONTROLES SEGMENTADOS ---------- */
 [data-skin="neobrutal"] .segmented { border: 2px solid var(--nb-ink); border-radius: var(--radius-md); box-shadow: var(--nb-shadow-sm); background: var(--surface-1); }
 [data-skin="neobrutal"] .segmented > button { color: var(--nb-ink); font-weight: 800; }
-[data-skin="neobrutal"] .segmented > button:hover { background: var(--nb-amarelo); }
+[data-skin="neobrutal"] .segmented > button:hover { background: var(--nb-amarelo); color: var(--nb-on-fill); }
 [data-skin="neobrutal"] .segmented > button[aria-pressed="true"], [data-skin="neobrutal"] .segmented > button[aria-checked="true"],
 [data-skin="neobrutal"] .segmented > button.is-active { background: var(--accent); color: var(--on-accent); }
 
 [data-skin="neobrutal"] table th { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; border-bottom: 3px solid var(--nb-ink); }
 [data-skin="neobrutal"] hr { border-color: var(--nb-ink); }
-[data-skin="neobrutal"] ::selection { background: var(--nb-amarelo); color: var(--nb-ink); }
+[data-skin="neobrutal"] ::selection { background: var(--nb-amarelo); color: var(--nb-on-fill); }

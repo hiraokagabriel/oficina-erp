@@ -1,23 +1,39 @@
 // Tema por computador: fica no localStorage ("oficina.theme"), nunca no database.json.
 // O index.html lê a mesma chave antes do primeiro desenho; aqui o React lê, grava e aplica.
 
-export type Theme = 'dark' | 'pastel' | 'neobrutal';
+export type Theme = 'dark' | 'pastel' | 'neobrutal' | 'neobrutal-dark';
+
+/** Dois estilos (Standard e Neobrutalismo), cada um com modo claro e escuro. O valor salvo continua sendo um `Theme`. */
+export type ThemeFamily = 'standard' | 'neobrutal';
+export type ThemeMode = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'oficina.theme';
 export const DEFAULT_THEME: Theme = 'dark';
 
-const THEME_COLORS: Record<Theme, string> = { dark: '#0E0F12', pastel: '#F2F3F4', neobrutal: '#F2F3F4' };
+const THEME_COLORS: Record<Theme, string> = { dark: '#0E0F12', pastel: '#F2F3F4', neobrutal: '#F2F3F4', 'neobrutal-dark': '#0E0F12' };
 
-/** Neobrutalismo é uma "pele" sobre o claro: `data-theme="pastel"` (tokens e ajustes de contraste do claro) + `data-skin="neobrutal"` (bordas grossas, sombra dura, menu no topo). */
+/** Neobrutalismo é uma "pele" sobre o claro ou o escuro: `data-theme` do modo (tokens e contraste) + `data-skin="neobrutal"` (bordas grossas, sombra dura, menu no topo). */
 export const THEME_ATTRS: Record<Theme, { theme: 'dark' | 'pastel'; skin: 'neobrutal' | null }> = {
   dark: { theme: 'dark', skin: null },
   pastel: { theme: 'pastel', skin: null },
   neobrutal: { theme: 'pastel', skin: 'neobrutal' },
+  'neobrutal-dark': { theme: 'dark', skin: 'neobrutal' },
 };
 
-const isTheme = (raw: unknown): raw is Theme => raw === 'dark' || raw === 'pastel' || raw === 'neobrutal';
+const PARTS: Record<Theme, { family: ThemeFamily; mode: ThemeMode }> = {
+  dark: { family: 'standard', mode: 'dark' },
+  pastel: { family: 'standard', mode: 'light' },
+  neobrutal: { family: 'neobrutal', mode: 'light' },
+  'neobrutal-dark': { family: 'neobrutal', mode: 'dark' },
+};
+export const themeFamily = (t: Theme): ThemeFamily => PARTS[t].family;
+export const themeMode = (t: Theme): ThemeMode => PARTS[t].mode;
+export const composeTheme = (family: ThemeFamily, mode: ThemeMode): Theme =>
+  family === 'standard' ? (mode === 'dark' ? 'dark' : 'pastel') : (mode === 'dark' ? 'neobrutal-dark' : 'neobrutal');
 
-/** Só 'dark', 'pastel' e 'neobrutal' valem; qualquer outra coisa cai no escuro. */
+const isTheme = (raw: unknown): raw is Theme => raw === 'dark' || raw === 'pastel' || raw === 'neobrutal' || raw === 'neobrutal-dark';
+
+/** Só os quatro temas conhecidos valem; qualquer outra coisa cai no escuro. */
 export const parseTheme = (raw: unknown): Theme => (isTheme(raw) ? raw : DEFAULT_THEME);
 
 type ReadableStorage = Pick<Storage, 'getItem'>;

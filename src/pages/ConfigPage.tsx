@@ -5,7 +5,7 @@ import { parseTargetMarginDraft } from '../services/margin';
 import { setShowMarginOnBoard } from '../utils/showMarginSetting';
 import { HomeTab, readHomeTab, writeHomeTab } from '../utils/todayPrefs';
 import { Icon } from '../components/ui/Icon';
-import type { Theme } from '../utils/theme';
+import { composeTheme, themeFamily, themeMode, type Theme, type ThemeFamily, type ThemeMode } from '../utils/theme';
 import { DEFAULT_LOGO_TEXT, normalizeLogoText } from '../utils/logo';
 import { defaultPdfFolder, isPdfAvailable, openFolder } from '../utils/documentOutput';
 import { getPdfFolder, setPdfFolder } from '../utils/pdfFolder';
@@ -28,12 +28,24 @@ interface ConfigPageProps {
   setDbPath: (path: string) => void;
 }
 
-// Prévia fiel aos tokens de src/styles-tokens.css (--bg-app, --surface-1, --border, --accent) de cada tema.
-const THEME_OPTIONS: { id: Theme; name: string; text: string; bg: string; surface: string; border: string; accent: string }[] = [
-  { id: 'dark', name: 'Escuro', text: 'Fundo escuro com detalhes em dourado. Bom para pouca luz.', bg: '#0E0F12', surface: '#17181C', border: '#33353D', accent: '#D4A514' },
-  { id: 'pastel', name: 'Pastel (claro)', text: 'Fundo claro com detalhes em azul de macacão. Bom para ambientes bem iluminados.', bg: '#F2F3F4', surface: '#FFFFFF', border: '#D4D9DE', accent: '#2B4A72' },
-  { id: 'neobrutal', name: 'Neobrutalismo (claro)', text: 'Bordas grossas, sombras duras, cores vivas e o menu na parte de cima. Bom para quem quer tudo bem marcado.', bg: '#F2F3F4', surface: '#FFFFFF', border: '#161A1F', accent: '#2B4A72' },
+// Prévia fiel aos tokens de src/styles-tokens.css (--bg-app, --surface-1, --border, --accent) e de src/styles-neobrutal.css.
+interface Swatch { bg: string; surface: string; border: string; accent: string }
+const THEME_FAMILIES: { id: ThemeFamily; name: string; text: string; brutal: boolean; light: Swatch; dark: Swatch }[] = [
+  {
+    id: 'standard', name: 'Standard', brutal: false,
+    text: 'Visual limpo do programa. Claro com azul de macacão; escuro com dourado.',
+    light: { bg: '#F2F3F4', surface: '#FFFFFF', border: '#D4D9DE', accent: '#2B4A72' },
+    dark: { bg: '#0E0F12', surface: '#17181C', border: '#33353D', accent: '#D4A514' },
+  },
+  {
+    id: 'neobrutal', name: 'Neobrutalismo', brutal: true,
+    text: 'Bordas grossas, sombras duras, cores vivas e o menu na parte de cima.',
+    light: { bg: '#F2F3F4', surface: '#FFFFFF', border: '#161A1F', accent: '#2B4A72' },
+    dark: { bg: '#0E0F12', surface: '#17181C', border: '#ECECEE', accent: '#D4A514' },
+  },
 ];
+const MODE_LABEL: Record<ThemeMode, string> = { light: 'Claro', dark: 'Escuro' };
+
 
 // Seções do modo nuvem (Usuários, Aparelhos, Cópias de recuperação): import preguiçoso, o modo arquivo nunca carrega `src/auth`.
 // A condição `VITE_CLOUD` some no build do modo arquivo (código morto): nem o chunk da nuvem entra no `dist/`.
@@ -352,33 +364,39 @@ export const ConfigPage: React.FC<ConfigPageProps> = ({
       {/* APARÊNCIA */}
       {show.appearance && <section className="card cfg-card" aria-labelledby="cfg-tema">
         <h3 id="cfg-tema" className="cfg-title"><Icon name="info" size={20} /> Aparência</h3>
-        <p className="cfg-help">Escolha o fundo da tela. Vale só para este computador.</p>
+        <p className="cfg-help">Escolha o estilo da tela e, dentro dele, o modo claro ou escuro. Vale só para este computador.</p>
         <div className="cfg-themes" role="group" aria-labelledby="cfg-tema">
-          {THEME_OPTIONS.map(opt => {
-            const active = currentTheme === opt.id;
+          {THEME_FAMILIES.map(fam => {
+            const active = themeFamily(currentTheme) === fam.id;
+            const mode = themeMode(currentTheme);
+            const sw = fam[mode];
+            const brutalStyle = fam.brutal ? { borderWidth: 2, boxShadow: `3px 3px 0 ${sw.border}` } : undefined;
             return (
-              <button
-                key={opt.id}
-                type="button"
-                className={`cfg-theme ${active ? 'is-active' : ''}`}
-                aria-pressed={active}
-                onClick={() => setCurrentTheme(opt.id)}
-              >
-                <span className="cfg-theme-preview" aria-hidden="true" style={{ background: opt.bg, borderColor: opt.border }}>
-                  <span className="cfg-theme-card" style={{ background: opt.surface, borderColor: opt.border }}>
-                    <span className="cfg-theme-line" style={{ background: opt.border }} />
-                    <span className="cfg-theme-line cfg-theme-line--short" style={{ background: opt.border }} />
+              <div key={fam.id} className={`cfg-theme ${active ? 'is-active' : ''}`}>
+                <button type="button" className="cfg-theme-pick" aria-pressed={active} onClick={() => setCurrentTheme(composeTheme(fam.id, mode))}>
+                  <span className="cfg-theme-preview" aria-hidden="true" style={{ background: sw.bg, borderColor: sw.border }}>
+                    <span className="cfg-theme-card" style={{ background: sw.surface, borderColor: sw.border, ...brutalStyle }}>
+                      <span className="cfg-theme-line" style={{ background: sw.border }} />
+                      <span className="cfg-theme-line cfg-theme-line--short" style={{ background: sw.border }} />
+                    </span>
+                    <span className="cfg-theme-accent" style={{ background: sw.accent, ...(fam.brutal ? { border: `2px solid ${sw.border}` } : {}) }} />
                   </span>
-                  <span className="cfg-theme-accent" style={{ background: opt.accent }} />
-                </span>
-                <span className="cfg-theme-info">
-                  <span className="cfg-theme-name">
-                    {opt.name}
-                    {active && <span className="cfg-theme-check"><Icon name="check" size={16} /> Em uso</span>}
+                  <span className="cfg-theme-info">
+                    <span className="cfg-theme-name">
+                      {fam.name}
+                      {active && <span className="cfg-theme-check"><Icon name="check" size={16} /> Em uso</span>}
+                    </span>
+                    <span className="cfg-help">{fam.text}</span>
                   </span>
-                  <span className="cfg-help">{opt.text}</span>
-                </span>
-              </button>
+                </button>
+                <div className="segmented cfg-theme-mode" role="group" aria-label={`Modo do estilo ${fam.name}`}>
+                  {(['light', 'dark'] as const).map(m => (
+                    <button key={m} type="button" aria-pressed={active && mode === m} onClick={() => setCurrentTheme(composeTheme(fam.id, m))}>
+                      {MODE_LABEL[m]}
+                    </button>
+                  ))}
+                </div>
+              </div>
             );
           })}
         </div>

@@ -5,6 +5,7 @@ import { useDatabase } from '../context/DatabaseContext';
 import { useAccess } from '../hooks/useAccess';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useTheme } from '../hooks/useTheme';
+import { composeTheme, themeFamily, themeMode } from '../utils/theme';
 import { useTopmostEscape } from '../hooks/useTopmostEscape';
 import { ConfirmationModal } from '../modals/ConfirmationModal';
 import { PHONE_TABS, PHONE_TAB_LABEL, moreSheetItems, type PhoneTab } from '../services/mobileNav';
@@ -44,10 +45,19 @@ const MoreSheet: React.FC<{ onClose: () => void; onPick: (tab: NavId) => void; o
         ))}
         <div className="mobile-sheet-group" role="group" aria-label="Aparência">
           <span className="mobile-sheet-title">Aparência</span>
-          <div className="segmented">
-            <button type="button" className="segmented-btn" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>Escuro</button>
-            <button type="button" className="segmented-btn" aria-pressed={theme === 'pastel'} onClick={() => setTheme('pastel')}>Pastel</button>
-            <button type="button" className="segmented-btn" aria-pressed={theme === 'neobrutal'} onClick={() => setTheme('neobrutal')}>Neobrutal</button>
+          <div className="segmented" role="group" aria-label="Estilo">
+            {(['standard', 'neobrutal'] as const).map(f => (
+              <button key={f} type="button" className="segmented-btn" aria-pressed={themeFamily(theme) === f} onClick={() => setTheme(composeTheme(f, themeMode(theme)))}>
+                {f === 'standard' ? 'Standard' : 'Neobrutalismo'}
+              </button>
+            ))}
+          </div>
+          <div className="segmented" role="group" aria-label="Modo">
+            {(['light', 'dark'] as const).map(m => (
+              <button key={m} type="button" className="segmented-btn" aria-pressed={themeMode(theme) === m} onClick={() => setTheme(composeTheme(themeFamily(theme), m))}>
+                {m === 'light' ? 'Claro' : 'Escuro'}
+              </button>
+            ))}
           </div>
         </div>
         {!sharedDevice && (

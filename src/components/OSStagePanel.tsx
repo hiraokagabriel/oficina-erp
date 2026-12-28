@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { STATUS_LABELS, type WorkOrder } from '../types';
 import { useDatabase } from '../context/DatabaseContext';
 import { stageBadge } from '../services/osStage';
+import { needsAdditionalApproval } from '../services/osApproval';
 import { stageEventLine, type StageEvent } from '../services/stageHistory';
 import { Icon } from './ui/Icon';
 
@@ -31,6 +32,13 @@ export function OSStagePanel({ os }: { os: WorkOrder }) {
         {STATUS_LABELS[os.status]}
         {badge && <span className={`stage-badge stage-badge--${badge.kind.toLowerCase().replace(/_/g, '-')}`}>{badge.label}</span>}
       </p>
+      {/* O Mecânico não recebe as aprovações, então nunca vê este aviso. */}
+      {needsAdditionalApproval(os) && (
+        <p className="osm-note osm-note--warn" role="status">
+          <Icon name="alerta" size={16} />
+          <span>Adicional sem aprovação. Para registrar, feche esta janela e use "Aprovação do cliente" no botão "Mais" do cartão.</span>
+        </p>
+      )}
       {load && (
         <details className="osm-stage-history" onToggle={e => setOpen(e.currentTarget.open)}>
           <summary>Ver histórico</summary>

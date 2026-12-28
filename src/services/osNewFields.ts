@@ -8,9 +8,41 @@ import { backInShop } from './osStage';
 
 type Rec = Record<string, unknown>;
 
+export const RESTORED_TWICE = 'item devolvido em dobro';
+
+// Item devolvido: o id nasce do id recusado (`x` -> `x-r` -> `x-r2`), então dois aparelhos que devolvem o mesmo item
+// criam o mesmo registro, e a fusão reconhece original e devolvido como o mesmo item. Cabe nos 64 do servidor.
+const RESTORE_SUFFIX = /-r(\d*)$/;
+const MAX_ID = 64;
+
+export const restoreGeneration = (id: string): number => {
+  const m = RESTORE_SUFFIX.exec(id);
+  return m ? Number(m[1] || 1) : 0;
+};
+
+export function restoredItemId(id: string, taken: ReadonlySet<string>): string {
+  const root = id.replace(RESTORE_SUFFIX, '');
+  for (let n = restoreGeneration(id) + 1; ; n++) {
+    const suffix = n === 1 ? '-r' : `-r${n}`;
+    const next = `${root.slice(-(MAX_ID - suffix.length))}${suffix}`; // corta o começo: o fim diferencia os itens
+    if (!taken.has(next)) return next;
+  }
+}
+
+/** Mesma chave = mesmo item, antes e depois de devolvido. */
+export const itemLineage = (id: string): string => id.replace(RESTORE_SUFFIX, '').slice(-(MAX_ID - 4));
+
+/** Recusar ou devolver item muda o total: proibido com receita lançada ou OS finalizada/arquivada. */
+export function itemChangeBlock(os: WorkOrder): string | null {
+  if (os.status === 'FINALIZADO' || os.status === 'ARQUIVADO') return 'A OS já foi finalizada ou arquivada. Os itens não podem mais mudar.';
+  if (os.financialId || os.installmentConfig) return 'A OS já tem cobrança no Financeiro. Os itens não podem mais mudar.';
+  return null;
+}
+
 /** Rótulos de conflito com mensagem própria (`conflictsMessage`): aqui não vale o "ficou o que você digitou". */
 export const STAGE_DROPPED = 'etapa descartada';
 export const DECLINED_REMOVED = 'item recusado retirado';
+export const DECLINE_BLOCKED = 'recusa não aplicada';
 
 const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown): unknown => v ?? '';
@@ -122,7 +154,13 @@ export function applyNewFields(
     if (v === undefined || eq(opened[k] ?? [], v)) return;
     const r = mergeById<{ id: string }>(opened[k], v, current[k]);
     base[k] = r.val as WorkOrder[K];
-    if (r.conflict) conflicts.push(label);
+    // Dois aparelhos que recusam o mesmo item só diferem no carimbo (hora e aprovação ligada): não é conflito.
+    const unstamped = (l: readonly { id: string }[] | undefined): { id: string }[] =>
+      (l ?? []).map(x => ({ ...x, at: '', approvalId: '' }));
+    const conflict = k === 'declinedItems'
+      ? mergeById(unstamped(opened[k]), unstamped(v), unstamped(current[k])).conflict
+      : r.conflict;
+    if (conflict) conflicts.push(label);
   };
   list('approvals', 'aprovações');
   list('declinedItems', 'itens recusados');

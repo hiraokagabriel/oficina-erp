@@ -34,6 +34,8 @@ export interface KanbanCardActions {
   onRestore?: (os: WorkOrder) => void;
   onQuickFinish?: (id: string) => void;
   onStage?: (id: string, stage: OSStage | null) => void;
+  /** Janela "Aprovação do cliente" (aval, recusa e devolução de itens). */
+  onApproval?: (os: WorkOrder, origin?: HTMLElement | null) => void;
   onDelivery?: (id: string, delivered: boolean) => void;
 }
 
@@ -120,6 +122,11 @@ export const KanbanCardMenu = ({ os, status, actions, x, y, onClose, canManage =
             onClick: () => setStageAction(os.id, id),
           })),
         });
+      }
+      // Aprovação tem valores: só Dono e Recepção.
+      const approval = actions.onApproval;
+      if (approval && canManage && showPrices) {
+        list.push({ icon: ic('check'), label: 'Aprovação do cliente', onClick: (origin) => approval(os, origin) });
       }
       // Entrega é da Recepção e do Dono (mesma régua de `canManage`).
       if (delivery && canManage && canDeliver(os)) {

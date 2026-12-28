@@ -13,6 +13,7 @@ import { statusMoveNeedsInternet } from '../services/moneyOfflineView';
 import { MONEY_OFFLINE_TOAST } from '../utils/cloudStatus';
 import { ONLINE_ONLY_REASON } from './OnlineOnlyButton';
 import { stageBadge } from '../services/osStage';
+import { needsAdditionalApproval } from '../services/osApproval';
 import { deliveryProgress, formatKm, nextStep, splitVehicle, statusClass } from '../services/kanbanCardView';
 
 interface KanbanCardProps {
@@ -231,6 +232,10 @@ export const KanbanCard = React.memo(({
 
           {stage && (
             <span className={`stage-badge stage-badge--${stage.kind.toLowerCase().replace(/_/g, '-')}`}>{stage.label}</span>
+          )}
+
+          {stageFlow && showPrices && needsAdditionalApproval(os) && (
+            <span className="stage-badge stage-badge--aguardando-aprovacao"><Icon name="alerta" size={14} /> Adicional sem aprovação</span>
           )}
 
           {delivery && (

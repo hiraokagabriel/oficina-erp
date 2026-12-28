@@ -1,6 +1,8 @@
 import type { OrderItem, OSAdvanceDraft, OSStatus, WorkOrder } from '../types';
-import { stable } from '../utils/merge3';
-import { applyNewFields, DECLINED_REMOVED, STAGE_DROPPED } from './osNewFields';
+import { mergeById, stable } from '../utils/merge3';
+import {
+  applyNewFields, DECLINE_BLOCKED, DECLINED_REMOVED, itemChangeBlock, itemLineage, RESTORED_TWICE, restoreGeneration, STAGE_DROPPED,
+} from './osNewFields';
 import { calculateFinancials } from '../utils/helpers';
 import { formatDateOnly, parseDateFlexible } from '../utils/dates';
 import { MAX_PHOTOS_PER_OS, mergePhotos } from './photos';
@@ -42,6 +44,7 @@ export const OS_DELETED_MESSAGE =
 export const conflictsMessage = (labels: string[]): string => {
   const own: Record<string, string> = {
     [STAGE_DROPPED]: STAGE_DROPPED_MESSAGE, [DECLINED_REMOVED]: DECLINED_REMOVED_MESSAGE, [DIAGNOSIS_TOO_BIG]: DIAGNOSIS_TOO_BIG_MESSAGE,
+    [DECLINE_BLOCKED]: DECLINE_BLOCKED_MESSAGE, [RESTORED_TWICE]: RESTORED_TWICE_MESSAGE,
   };
   const common = labels.filter(l => !own[l]);
   return [
@@ -60,6 +63,66 @@ export const STAGE_DROPPED_MESSAGE =
 
 export const DECLINED_REMOVED_MESSAGE =
   'Um item recusado pelo cliente em um dos aparelhos foi retirado das peças e serviços, e o total foi recalculado. Confira a OS.';
+
+export const DECLINE_BLOCKED_MESSAGE =
+  'A recusa ou devolução de item não foi aplicada: a OS foi finalizada, arquivada ou lançada no financeiro em outro aparelho. Os itens e o total ficaram como estavam.';
+
+export const RESTORED_TWICE_MESSAGE =
+  'Um item foi devolvido em outro aparelho e também estava nesta edição. Ficou só um na OS. Confira o item e o preço.';
+
+const allItemsOf = (o: WorkOrder): OrderItem[] => [...o.parts, ...o.services];
+const declinedIds = (o: WorkOrder): Set<string> => new Set((o.declinedItems ?? []).map(d => d.id));
+/** Há item devolvido (id de devolução) que a abertura não tinha? */
+const hasNewRestored = (opened: WorkOrder, o: WorkOrder): boolean => {
+  const had = new Set(allItemsOf(opened).map(i => i.id));
+  return allItemsOf(o).some(i => restoreGeneration(i.id) > 0 && !had.has(i.id));
+};
+
+/** A edição recusa ou devolve item (mesmo que o outro aparelho já o tenha devolvido)? */
+const changesDeclined = (opened: WorkOrder, edited: WorkOrder, current: WorkOrder): boolean => {
+  const [before, after, now] = [declinedIds(opened), declinedIds(edited), declinedIds(current)];
+  const there = new Set(allItemsOf(current).map(i => i.id));
+  const had = new Set(allItemsOf(opened).map(i => i.id));
+  return [...after].some(id => !before.has(id) && !now.has(id))
+    || [...before].some(id => !after.has(id))
+    || allItemsOf(edited).some(i => restoreGeneration(i.id) > 0 && !had.has(i.id) && !there.has(i.id));
+};
+
+/** Total e custo refeitos dos itens. Item antigo sem preço conta como zero (o item em si não muda). */
+const recalc = (os: WorkOrder): void => {
+  const priced = (list: OrderItem[]): OrderItem[] => list.map(i => ({ ...i, price: i.price ?? 0 }));
+  const fin = calculateFinancials(priced(os.parts), priced(os.services));
+  os.total = fin.totalRevenue;
+  os.totalCost = fin.totalCost;
+  os.profit = fin.profit;
+};
+
+/**
+ * Original e devolvido (ou duas devoluções) nunca sobram juntos: fica o de devolução mais nova, com o que foi digitado
+ * nesta edição. Devolve `true` se tirou algum.
+ */
+const keepOnePerItem = (base: WorkOrder, opened: WorkOrder, edited: WorkOrder): boolean => {
+  const before = new Map(allItemsOf(opened).map(i => [i.id, stable(i)]));
+  const typed = new Map(allItemsOf(edited).filter(i => before.has(i.id) && before.get(i.id) !== stable(i)).map(i => [i.id, i]));
+  const groups = new Map<string, OrderItem[]>();
+  for (const i of allItemsOf(base)) groups.set(itemLineage(i.id), [...(groups.get(itemLineage(i.id)) ?? []), i]);
+  const drop = new Set<string>();
+  const overlay = new Map<string, OrderItem>();
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const [winner, ...losers] = [...group].sort((a, b) => restoreGeneration(b.id) - restoreGeneration(a.id));
+    for (const l of losers) {
+      drop.add(l.id);
+      const mine = typed.get(l.id);
+      if (mine) overlay.set(winner.id, { ...mine, id: winner.id });
+    }
+  }
+  if (drop.size === 0) return false;
+  const fix = (list: OrderItem[]): OrderItem[] => list.filter(i => !drop.has(i.id)).map(i => overlay.get(i.id) ?? i);
+  base.parts = fix(base.parts);
+  base.services = fix(base.services);
+  return true;
+};
 
 export const CHANGED_ELSEWHERE_MESSAGE =
   'Esta OS foi alterada em outro PC enquanto a janela estava aberta. As mudanças de lá foram mantidas.';
@@ -97,7 +160,7 @@ const SCALARS: ScalarRule[] = [
 const sameDraft = (d: OSAdvanceDraft, o: { date: string; amount: number }): boolean =>
   d.amount === o.amount && localDay(d.date) === localDay(o.date);
 
-export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDateOnly(new Date()), finalStatus }: {
+export const mergeOSEdit = ({ opened, edited: typed, current, drafts, today = formatDateOnly(new Date()), finalStatus }: {
   opened: WorkOrder;
   edited: WorkOrder;
   /** OS no banco agora; undefined = foi excluída. */
@@ -111,6 +174,12 @@ export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDat
   if (!current) return { ok: false, reason: 'DELETED' };
 
   const conflicts: string[] = [];
+  // Recusa/devolução feita sem internet numa OS que já virou cobrança em outro aparelho: não muda itens nem total.
+  let edited = typed;
+  if (itemChangeBlock(current) && changesDeclined(opened, typed, current)) {
+    edited = { ...typed, parts: opened.parts, services: opened.services, declinedItems: opened.declinedItems };
+    conflicts.push(DECLINE_BLOCKED);
+  }
   const { profitMargin: _legacyMargin, ...cur } = current; // margem gravada é obsoleta (igual updateWorkOrderData)
   const base: WorkOrder = { ...cur };
   const assign = <K extends keyof WorkOrder>(k: K, v: WorkOrder[K]): void => { base[k] = v; };
@@ -139,41 +208,54 @@ export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDat
   linkId('technicianId', ['technician']);
 
   // Itens (peças e serviços): ids estáveis; comparação continua sem id por compatibilidade com bancos e PCs em versão antiga.
-  const partsChanged = itemsKey(opened.parts) !== itemsKey(edited.parts);
-  const servicesChanged = itemsKey(opened.services) !== itemsKey(edited.services);
-  if (partsChanged || servicesChanged) {
-    if (partsChanged) {
-      base.parts = edited.parts;
-      if (itemsKey(current.parts) !== itemsKey(opened.parts) && itemsKey(current.parts) !== itemsKey(edited.parts)) conflicts.push('peças');
-    }
-    if (servicesChanged) {
-      base.services = edited.services;
-      if (itemsKey(current.services) !== itemsKey(opened.services) && itemsKey(current.services) !== itemsKey(edited.services)) conflicts.push('serviços');
-    }
-    const fin = calculateFinancials(base.parts, base.services);
-    base.total = base.parts.reduce((a, b) => a + b.price, 0) + base.services.reduce((a, b) => a + b.price, 0);
-    base.totalCost = fin.totalCost;
-    base.profit = fin.profit;
-  }
+  // Com recusa ou devolução em jogo, as listas fundem item a item (ids estáveis): trocar a lista inteira apagaria o
+  // item devolvido ou acrescentado no outro aparelho. Aí a comparação também olha os ids: recusar e devolver deixa
+  // o mesmo texto e preço num item novo.
+  const declinedMoved = [edited, current].some(o => stable(o.declinedItems ?? []) !== stable(opened.declinedItems ?? [])
+    || hasNewRestored(opened, o));
+  const idsKey = (list: OrderItem[]): string => list.map(i => i.id).sort().join();
+  const changed = (o: OrderItem[], e: OrderItem[]): boolean => itemsKey(o) !== itemsKey(e) || (declinedMoved && idsKey(o) !== idsKey(e));
 
-  // Item recém-recusado (por qualquer um dos lados) sai da OS, mesmo que a lista de itens do outro lado ainda o traga.
-  // `OSDeclinedItem.id` é o id do item de origem.
-  const wasDeclined = new Set((opened.declinedItems ?? []).map(d => d.id));
-  const nowDeclined = new Set((base.declinedItems ?? []).filter(d => !wasDeclined.has(d.id)).map(d => d.id));
-  const keep = (i: OrderItem): boolean => !nowDeclined.has(i.id);
-  // Também avisa quando o outro lado tinha mexido justamente no item recusado (a mudança dele se perde).
-  const items = (o: WorkOrder): OrderItem[] => [...o.parts, ...o.services];
-  const openedItem = new Map(items(opened).map(i => [i.id, stable(i)]));
-  const overridden = [...items(current), ...items(edited)].some(i => nowDeclined.has(i.id) && openedItem.has(i.id) && openedItem.get(i.id) !== stable(i));
-  const removed = !items(base).every(keep);
+  // Item recém-recusado (por qualquer um dos lados) sai da OS, mesmo que o outro lado o traga (ou o tenha devolvido):
+  // na dúvida, não se cobra. `OSDeclinedItem.id` é o id do item de origem.
+  const wasDeclined = declinedIds(opened);
+  const nowDeclined = new Set((base.declinedItems ?? []).filter(d => !wasDeclined.has(d.id)).map(d => itemLineage(d.id)));
+  const keep = (i: OrderItem): boolean => !nowDeclined.has(itemLineage(i.id));
+
+  const partsChanged = changed(opened.parts, edited.parts);
+  const servicesChanged = changed(opened.services, edited.services);
+  const mergeList = (key: 'parts' | 'services', label: string): void => {
+    const o = opened[key], e = edited[key], c = current[key];
+    if (declinedMoved) {
+      const r = mergeById(o.filter(keep), e.filter(keep), c.filter(keep));
+      base[key] = r.val;
+      if (r.conflict) conflicts.push(label);
+    } else {
+      base[key] = e;
+      if (itemsKey(c) !== itemsKey(o) && itemsKey(c) !== itemsKey(e)) conflicts.push(label);
+    }
+  };
+  // Também avisa quando um lado tinha mexido ou devolvido justamente o item recusado (a mudança dele se perde).
+  const openedItem = new Map(allItemsOf(opened).map(i => [i.id, stable(i)]));
+  const sides = [...allItemsOf(current), ...allItemsOf(edited)];
+  const overridden = sides.some(i => !keep(i) && openedItem.get(i.id) !== stable(i));
+  if (partsChanged) mergeList('parts', 'peças');
+  if (servicesChanged) mergeList('services', 'serviços');
+  const removed = !allItemsOf(base).every(keep);
   if (removed) {
     base.parts = base.parts.filter(keep);
     base.services = base.services.filter(keep);
-    const fin = calculateFinancials(base.parts, base.services);
-    base.total = [...base.parts, ...base.services].reduce((a, b) => a + b.price, 0);
-    base.totalCost = fin.totalCost;
-    base.profit = fin.profit;
   }
+  let doubled = false;
+  if (declinedMoved) {
+    doubled = keepOnePerItem(base, opened, edited);
+    if (doubled) conflicts.push(RESTORED_TWICE);
+    // Um registro de recusado por item (o da devolução mais nova).
+    const list = base.declinedItems ?? [];
+    const one = list.filter(d => !list.some(x => itemLineage(x.id) === itemLineage(d.id) && restoreGeneration(x.id) > restoreGeneration(d.id)));
+    if (one.length < list.length) base.declinedItems = one;
+  }
+  if (partsChanged || servicesChanged || removed || doubled) recalc(base);
   if (removed || overridden) conflicts.push(DECLINED_REMOVED);
 
   // Fotos: remoções e acréscimos do usuário sobre a lista ATUAL (fotos que outro PC anexou ficam).

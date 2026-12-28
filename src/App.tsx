@@ -46,6 +46,7 @@ const OSModal = lazy(() => import('./modals/OSModal').then(m => ({ default: m.OS
 const EntryModal = lazy(() => import('./modals/EntryModal').then(m => ({ default: m.EntryModal })));
 const ExportModal = lazy(() => import('./modals/ExportModal').then(m => ({ default: m.ExportModal })));
 const ChecklistModal = lazy(() => import('./modals/ChecklistModal').then(m => ({ default: m.ChecklistModal })));
+const ApprovalModal = lazy(() => import('./modals/ApprovalModal').then(m => ({ default: m.ApprovalModal })));
 const DatabaseModal = lazy(() => import('./modals/DatabaseModal').then(m => ({ default: m.DatabaseModal })));
 const DeleteConfirmationModal = lazy(() => import('./modals/DeleteConfirmationModal').then(m => ({ default: m.DeleteConfirmationModal })));
 const ConfirmationModal = lazy(() => import('./modals/ConfirmationModal').then(m => ({ default: m.ConfirmationModal })));
@@ -79,6 +80,11 @@ import type { MoneyCall, MoneyKind } from './sync/moneyClient';
 import { getTargetMargin } from './services/margin';
 import { AppointmentAction, AppointmentInput, applyAppointmentAction, linkAppointmentToOS, makeAppointment, updateAppointment } from './services/agenda';
 import { appointmentToOSDraft, OSDraftFromAppointment } from './services/schedule';
+import type { ApprovalResult } from './services/osApproval';
+
+/** OS excluída em outro computador com a janela de aprovação aberta (a janela se fecha sozinha; não há o que salvar). */
+const OS_GONE_MESSAGE = 'Esta OS foi excluída em outro computador.';
+import { sumAdvances } from './services/osRemaining';
 import type { AppointmentModalMode } from './modals/AppointmentModal';
 import type { Appointment } from './types';
 import { readOnlyBlock } from './utils/readOnlyGuard';
@@ -166,6 +172,14 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
   const [editingOS, setEditingOS] = useState<WorkOrder | null>(null);
   const [editingEntry, setEditingEntry] = useState<LedgerEntry | null>(null);
   const [checklistOS, setChecklistOS] = useState<WorkOrder | null>(null);
+  const [approvalOSId, setApprovalOSId] = useState<string | null>(null);
+  // A janela de aprovação só existe com "Etapas e laudo" ligado e com a OS no banco.
+  const approvalOS = settings.osFlow === true ? workOrders.find(o => o.id === approvalOSId) : undefined;
+  useEffect(() => {
+    if (approvalOSId === null || approvalOS) return;
+    setApprovalOSId(null);
+    if (!workOrders.some(o => o.id === approvalOSId)) addToast(OS_GONE_MESSAGE, 'error');
+  }, [approvalOSId, approvalOS, workOrders]);
   const [deleteModalInfo, setDeleteModalInfo] = useState<{ isOpen: boolean; entry: LedgerEntry | null }>({ isOpen: false, entry: null });
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [isBackuping, setIsBackuping] = useState(false);
@@ -333,6 +347,24 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
     const now = new Date().toISOString();
     setWorkOrders(prev => prev.map(o => o.id === osId ? { ...o, ...(delivered ? markDelivered(o, now) : undoDelivery(o)) } : o));
     addToast(delivered ? 'Carro marcado como entregue.' : 'Entrega desfeita.', 'success');
+  };
+
+  // Aprovação, recusa e devolução: a regra (pura) roda sobre a OS atual; ids e hora vêm de fora, então repetir é seguro.
+  const applyApprovalChange = (osId: string, change: (os: WorkOrder) => ApprovalResult, done: string): boolean => {
+    if (guardReadOnly()) return false;
+    if (!access.can('os.editItems')) return false;
+    const os = workOrders.find(o => o.id === osId);
+    if (!os) { addToast(OS_GONE_MESSAGE, 'error'); return false; }
+    const result = change(os);
+    if (!result.ok) { addToast(result.message, 'error'); return false; }
+    setWorkOrders(prev => prev.map(o => {
+      if (o.id !== osId) return o;
+      const again = change(o);
+      return again.ok ? again.os : o;
+    }));
+    addToast(done, 'success');
+    if (sumAdvances(result.os) > result.os.total) addToast(ADVANCES_EXCEED_MESSAGE, 'info');
+    return true;
   };
 
   const handleSaveOSModal = (data: OSModalPayload) => {
@@ -930,6 +962,10 @@ Abrir OS?`)) {
     onRestore: (os: WorkOrder) => kanbanRef.current.handleUpdateStatus(os.id, 'ORCAMENTO'),
     onQuickFinish: (id: string) => kanbanRef.current.handleUpdateStatus(id, 'FINALIZADO'),
     onStage: (id: string, stage: OSStage | null) => kanbanRef.current.handleSetStage(id, stage),
+    onApproval: (os: WorkOrder, origin?: HTMLElement | null) => {
+      summaryOriginRef.current = origin ?? null;
+      setApprovalOSId(os.id);
+    },
     onDelivery: (id: string, delivered: boolean) => kanbanRef.current.handleDelivery(id, delivered),
   }), []);
 
@@ -1107,7 +1143,7 @@ Abrir OS?`)) {
 
   // F2: de qualquer aba leva à Oficina e abre Nova OS; ignora campo de texto em foco e janela modal aberta.
   useKeyboard('F2', (e) => {
-    const hasOpenModal = isModalOpen || isEntryModalOpen || isExportModalOpen || isChecklistOpen || isDatabaseModalOpen
+    const hasOpenModal = isModalOpen || approvalOS !== undefined || isEntryModalOpen || isExportModalOpen || isChecklistOpen || isDatabaseModalOpen
       || isInstallmentModalOpen || isInstallmentChoiceOpen || deleteModalInfo.isOpen || !!pendingAction
       || document.querySelector('.modal-overlay, [role="alertdialog"], [aria-modal="true"]') !== null;
     if (phone) return;
@@ -1300,6 +1336,17 @@ Abrir OS?`)) {
 
       <LazyBoundary variant="float">
       <Suspense fallback={null}>
+        {approvalOS && (
+          <ApprovalModal
+            key={approvalOS.id}
+            os={approvalOS}
+            onClose={() => { setApprovalOSId(null); restoreSummaryFocus(); }}
+            onApply={(change, done) => applyApprovalChange(approvalOS.id, change, done)}
+            registeredBy={cloud?.userName || getMachineName()}
+            canSeeCosts={access.os.canSeeCosts}
+          />
+        )}
+
         {isModalOpen && (
           <OSModal
             isOpen={isModalOpen}

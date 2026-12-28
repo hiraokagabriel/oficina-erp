@@ -155,3 +155,20 @@
 .osm-stage-history ul { list-style: none; margin: 0; padding: 0; }
 .osm-stage-history li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text-2); }
 .osm-stage-history li strong { color: var(--text); }
+
+/* Janela "Aprovação do cliente" (só com "Etapas e laudo" ligado). */
+.appr { width: 94%; max-width: 640px; max-height: calc(100vh - 48px); overflow-y: auto; padding: var(--sp-6); box-sizing: border-box; }
+.appr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.appr-head .modal-title { margin: 0; }
+.appr-sub, .appr-hint { margin: var(--sp-2) 0; font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; }
+.appr-h { margin: var(--sp-6) 0 var(--sp-2); font-size: var(--fs-md); color: var(--text); }
+.appr-list { list-style: none; margin: 0; padding: 0; }
+.appr-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+.appr-item { flex: 1 1 200px; min-width: 0; display: grid; gap: var(--sp-1); overflow-wrap: anywhere; }
+.appr-desc { font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--text); }
+.appr-meta { font-size: var(--fs-sm); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.appr-btn { min-height: var(--control-h); display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); }
+.appr-form { display: grid; gap: var(--sp-2); }
+.appr-form .appr-h { margin-bottom: 0; }
+[data-layout="phone"] .appr { padding: var(--sp-4); }
+[data-layout="phone"] .appr-list .appr-btn { width: 100%; }

@@ -59,14 +59,28 @@ describe('recusar e devolver', () => {
     expect(r.declinedItems).toEqual([{ id: 'p1', kind: 'part', description: 'Pastilha', price: 20000, category: 'FREIO', catalogItemId: 'c1', at: NOW, approvalId: 'a1' }]);
   });
   it('devolver recoloca no lugar certo, sem custo', () => {
-    const r = ok(restoreItem(ok(declineItem(os(), 'p1', { now: NOW })), 'p1', () => 'novo'));
-    expect(r.parts).toEqual([{ id: 'novo', description: 'Pastilha', price: 20000, category: 'FREIO', catalogItemId: 'c1' }]);
+    const r = ok(restoreItem(ok(declineItem(os(), 'p1', { now: NOW })), 'p1'));
+    expect(r.parts).toEqual([{ id: 'p1-r',description: 'Pastilha', price: 20000, category: 'FREIO', catalogItemId: 'c1' }]);
     expect(r.total).toBe(30000);
     expect(r.declinedItems).toEqual([]);
   });
   it('item que não existe', () => {
     expect(declineItem(os(), 'x', { now: NOW }).ok).toBe(false);
-    expect(restoreItem(os(), 'x', () => 'n').ok).toBe(false);
+    expect(restoreItem(os(), 'x').ok).toBe(false);
+  });
+  it('recusar e devolver de novo não repete id e cabe em 64 letras', () => {
+    let o = os();
+    const seen = ['p1'];
+    for (let n = 0; n < 3; n++) {
+      o = ok(restoreItem(ok(declineItem(o, seen[n], { now: NOW })), seen[n]));
+      seen.push(o.parts[0].id);
+    }
+    expect(seen).toEqual(['p1', 'p1-r', 'p1-r2', 'p1-r3']);
+    const long = `${'a'.repeat(61)}-p0`;
+    const big = os({ parts: [{ ...part, id: long }] });
+    const id = ok(restoreItem(ok(declineItem(big, long, { now: NOW })), long)).parts[0].id;
+    expect(id).toHaveLength(64);
+    expect(id.endsWith('-p0-r')).toBe(true);
   });
   it.each([
     ['finalizada', { status: 'FINALIZADO' as const }],
@@ -77,6 +91,6 @@ describe('recusar e devolver', () => {
     const o = os({ ...extra, declinedItems: [{ id: 'd1', kind: 'part', description: 'x', price: 1, at: NOW }] });
     expect(itemChangeBlock(o)).not.toBeNull();
     expect(declineItem(o, 'p1', { now: NOW }).ok).toBe(false);
-    expect(restoreItem(o, 'd1', () => 'n').ok).toBe(false);
+    expect(restoreItem(o, 'd1').ok).toBe(false);
   });
 });

@@ -1,5 +1,7 @@
 import type { OrderItem, OSApproval, OSDeclinedItem, WorkOrder } from '../types';
 import { calculateFinancials } from '../utils/helpers';
+import { ensureUniqueItemIds } from '../utils/itemIds';
+import { itemChangeBlock, restoredItemId } from './osNewFields';
 
 // Aprovação do cliente, recusa e devolução de itens (docs/PLANO-ONDA1.md). Puro: relógio e ids vêm de fora.
 
@@ -7,15 +9,19 @@ export type ApprovalResult = { ok: true; os: WorkOrder } | { ok: false; message:
 
 const fail = (message: string): ApprovalResult => ({ ok: false, message });
 
-/** Recusar ou devolver item muda o total: proibido com receita lançada ou OS finalizada/arquivada. */
-export function itemChangeBlock(os: WorkOrder): string | null {
-  if (os.status === 'FINALIZADO' || os.status === 'ARQUIVADO') return 'A OS já foi finalizada ou arquivada. Os itens não podem mais mudar.';
-  if (os.financialId || os.installmentConfig) return 'A OS já tem cobrança no Financeiro. Os itens não podem mais mudar.';
-  return null;
-}
+// A trava mora em `osNewFields` porque a fusão (que também roda no servidor) precisa dela.
+export { itemChangeBlock };
 
 const allItems = (os: WorkOrder): OrderItem[] => [...os.parts, ...os.services];
 const priceOf = (i: OrderItem): number => i.price ?? 0; // item antigo ou da nuvem sem preço
+
+/**
+ * Base antiga pode ter id ausente ou repetido: sem isto, recusar um item tiraria os dois. Determinístico, então a tela
+ * e as ações enxergam os mesmos ids.
+ */
+export function withUniqueItems(os: WorkOrder): WorkOrder {
+  return { ...os, ...ensureUniqueItemIds(os.id, os.parts, os.services) };
+}
 
 /**
  * Itens que nenhuma aprovação cobre, ou cujo preço hoje passa o da última aprovação dele ("Adicional sem aprovação").
@@ -25,8 +31,16 @@ export function unapprovedItems(os: WorkOrder): OrderItem[] {
   const approvals = os.approvals ?? [];
   if (approvals.length === 0) return [];
   const approved = new Map(approvals.flatMap(a => a.items.map(i => [i.id, i.price] as const))); // vale a última
-  return allItems(os).filter(i => { const p = approved.get(i.id); return p === undefined || priceOf(i) > p; });
+  return allItems(withUniqueItems(os)).filter(i => { const p = approved.get(i.id); return p === undefined || priceOf(i) > p; });
 }
+
+/** Aviso do cartão: há adicional sem aval numa OS ainda em andamento. */
+export const needsAdditionalApproval = (os: WorkOrder): boolean =>
+  os.status !== 'FINALIZADO' && os.status !== 'ARQUIVADO' && unapprovedItems(os).length > 0;
+
+/** Última aprovação que cobre o item (vai junto no registro do recusado). */
+export const lastApprovalIdFor = (os: WorkOrder, itemId: string): string | undefined =>
+  [...(os.approvals ?? [])].reverse().find(a => a.items.some(i => i.id === itemId))?.id;
 
 export interface ApprovalInput {
   by: string;
@@ -41,7 +55,7 @@ export function registerApproval(os: WorkOrder, input: ApprovalInput): ApprovalR
   const by = input.by.trim();
   if (!by) return fail('Informe quem aprovou.');
   const first = (os.approvals ?? []).length === 0;
-  const items = first ? allItems(os) : unapprovedItems(os);
+  const items = first ? allItems(withUniqueItems(os)) : unapprovedItems(os);
   if (items.length === 0) return fail(first ? 'A OS não tem itens para aprovar.' : 'Não há item novo para aprovar.');
   const approval: OSApproval = {
     id: input.newId(),
@@ -63,9 +77,10 @@ function withItems(os: WorkOrder, parts: OrderItem[], services: OrderItem[], dec
 }
 
 /** O item sai da OS e do total. O custo não vai junto (a lista de recusados nunca leva custo). */
-export function declineItem(os: WorkOrder, itemId: string, input: { now: string; approvalId?: string }): ApprovalResult {
-  const blocked = itemChangeBlock(os);
+export function declineItem(source: WorkOrder, itemId: string, input: { now: string; approvalId?: string }): ApprovalResult {
+  const blocked = itemChangeBlock(source);
   if (blocked) return fail(blocked);
+  const os = withUniqueItems(source);
   const part = os.parts.find(i => i.id === itemId);
   const item = part ?? os.services.find(i => i.id === itemId);
   if (!item) return fail('O item não está mais na OS.');
@@ -88,15 +103,17 @@ export function declineItem(os: WorkOrder, itemId: string, input: { now: string;
 
 /**
  * Devolve o item recusado à OS com id NOVO (o antigo pode ter custo e preço guardados em outros lugares) e sem custo
- * (precisa ser informado de novo). Por ser item novo, volta como "sem aprovação".
+ * (precisa ser informado de novo). Por ser item novo, volta como "sem aprovação". O id vem do recusado
+ * (`restoredItemId`): dois aparelhos que devolvem o mesmo item não o duplicam.
  */
-export function restoreItem(os: WorkOrder, itemId: string, newId: () => string): ApprovalResult {
-  const blocked = itemChangeBlock(os);
+export function restoreItem(source: WorkOrder, itemId: string): ApprovalResult {
+  const blocked = itemChangeBlock(source);
   if (blocked) return fail(blocked);
+  const os = withUniqueItems(source);
   const declined = (os.declinedItems ?? []).find(d => d.id === itemId);
   if (!declined) return fail('O item não está mais na lista de recusados.');
   const item: OrderItem = {
-    id: newId(),
+    id: restoredItemId(itemId, new Set([...allItems(os), ...(os.declinedItems ?? [])].map(i => i.id))),
     description: declined.description,
     price: declined.price,
     ...(declined.category ? { category: declined.category } : {}),

@@ -15,8 +15,10 @@ export function jsonbBytes(v: unknown): number {
   return new TextEncoder().encode(json).length + (keys > 0 ? keys * 2 - 1 : 0);
 }
 
+type LimitedFields = Pick<WorkOrder, 'stage' | 'complaint' | 'diagnosis'>;
+
 /** Mensagem se algum campo que MUDOU passou do limite; `null` se pode salvar. */
-export function fieldLimitError(before: WorkOrder, after: WorkOrder): string | null {
+export function fieldLimitError(before: LimitedFields, after: LimitedFields): string | null {
   const changed = (k: 'stage' | 'complaint' | 'diagnosis'): boolean => stable(before[k] ?? null) !== stable(after[k] ?? null);
   if (changed('complaint') && [...(after.complaint ?? '')].length > COMPLAINT_MAX_CHARS) {
     return `A queixa passou de ${COMPLAINT_MAX_CHARS} letras. Resuma o texto e salve de novo.`;

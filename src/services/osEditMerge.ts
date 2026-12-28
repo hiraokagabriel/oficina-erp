@@ -1,9 +1,9 @@
-import type { OrderItem, OSAdvanceDraft, OSPhoto, OSStatus, WorkOrder } from '../types';
+import type { OrderItem, OSAdvanceDraft, OSStatus, WorkOrder } from '../types';
 import { stable } from '../utils/merge3';
 import { applyNewFields, DECLINED_REMOVED, STAGE_DROPPED } from './osNewFields';
 import { calculateFinancials } from '../utils/helpers';
 import { formatDateOnly, parseDateFlexible } from '../utils/dates';
-import { MAX_PHOTOS_PER_OS } from './photos';
+import { MAX_PHOTOS_PER_OS, mergePhotos } from './photos';
 import { advanceRowsToPayload, buildAdvanceRows } from './advancesDraft';
 import { isAdvanceSyncLocked } from './osFinanceService';
 
@@ -40,13 +40,20 @@ export const OS_DELETED_MESSAGE =
   'Esta OS foi excluída em outro PC enquanto a janela estava aberta. Nada foi salvo para não recriá-la. Feche a janela e, se precisar, crie a OS de novo.';
 
 export const conflictsMessage = (labels: string[]): string => {
-  const own: Record<string, string> = { [STAGE_DROPPED]: STAGE_DROPPED_MESSAGE, [DECLINED_REMOVED]: DECLINED_REMOVED_MESSAGE };
+  const own: Record<string, string> = {
+    [STAGE_DROPPED]: STAGE_DROPPED_MESSAGE, [DECLINED_REMOVED]: DECLINED_REMOVED_MESSAGE, [DIAGNOSIS_TOO_BIG]: DIAGNOSIS_TOO_BIG_MESSAGE,
+  };
   const common = labels.filter(l => !own[l]);
   return [
     ...(common.length ? [`Outro PC também mudou: ${common.join(', ')}. Ficou o que você digitou.`] : []),
     ...labels.filter(l => own[l]).map(l => own[l]),
   ].join(' ');
 };
+
+/** Sync: a soma dos laudos de dois aparelhos passou do limite que o servidor aceita do Mecânico. */
+export const DIAGNOSIS_TOO_BIG = 'laudo grande demais';
+export const DIAGNOSIS_TOO_BIG_MESSAGE =
+  'O laudo ficou grande demais ao juntar com o que foi escrito em outro aparelho. Abra a OS, confira o laudo e resuma o texto.';
 
 export const STAGE_DROPPED_MESSAGE =
   'A etapa que você marcou não foi aplicada: o status da OS mudou em outro aparelho. Confira e marque de novo.';
@@ -70,7 +77,6 @@ const localDay = (iso: string | undefined): string => (iso ? formatDateOnly(pars
 const itemsKey = (items: OrderItem[]): string =>
   JSON.stringify(items.map(i => [i.description, i.price, i.cost && i.cost > 0 ? i.cost : null, i.category ?? null]));
 export { stable };
-const photosEq = (a: OSPhoto, b: OSPhoto): boolean => stable(a) === stable(b);
 
 interface ScalarRule { key: keyof WorkOrder; label?: string; same: (a: WorkOrder, b: WorkOrder) => boolean }
 const byValue = (key: keyof WorkOrder, label?: string): ScalarRule => ({
@@ -170,26 +176,11 @@ export const mergeOSEdit = ({ opened, edited, current, drafts, today = formatDat
   }
   if (removed || overridden) conflicts.push(DECLINED_REMOVED);
 
-  let trimmedPhotoIds: string[] = [];
   // Fotos: remoções e acréscimos do usuário sobre a lista ATUAL (fotos que outro PC anexou ficam).
-  const op = opened.photos ?? [];
-  const ed = edited.photos ?? [];
-  const opById = new Map(op.map(p => [p.id, p]));
-  const edById = new Map(ed.map(p => [p.id, p]));
-  const photosTouched = op.length !== ed.length || ed.some(p => { const o = opById.get(p.id); return !o || !photosEq(o, p); });
-  if (photosTouched) {
-    const out: OSPhoto[] = [];
-    const seen = new Set<string>();
-    for (const p of current.photos ?? []) {
-      seen.add(p.id);
-      if (opById.has(p.id) && !edById.has(p.id)) continue; // o usuário removeu
-      const mine = edById.get(p.id);
-      const was = opById.get(p.id);
-      out.push(mine && was && !photosEq(was, mine) ? mine : p);
-    }
-    for (const p of ed) if (!seen.has(p.id) && !opById.has(p.id)) out.push(p); // acrescentada pelo usuário
-    if (out.length > MAX_PHOTOS_PER_OS) { trimmedPhotoIds = out.slice(MAX_PHOTOS_PER_OS).map(p => p.id); out.length = MAX_PHOTOS_PER_OS; } // soma das fotos dos dois PCs passou do limite
-    if (out.length > 0) base.photos = out;
+  const merged = mergePhotos(opened.photos ?? [], edited.photos ?? [], current.photos ?? []);
+  const { trimmedPhotoIds } = merged;
+  if (merged.touched) {
+    if (merged.photos.length > 0) base.photos = merged.photos;
     else delete base.photos;
   }
 

@@ -13,6 +13,7 @@ import type { NavId } from './services/accessView';
 import { initialPhoneTab, isPhoneTab } from './services/mobileNav';
 import { usePhoneLayout } from './hooks/usePhoneLayout';
 import { applyFieldSave } from './services/fieldOSSave';
+import { complaintFromPayload } from './services/osComplaint';
 import { stageReset, setStage, canDeliver, markDelivered, undoDelivery } from './services/osStage';
 import { canTriggerNewOSShortcut } from './utils/shortcuts';
 import { updateClientCascading, updateCatalogItemCascading, updateTechnicianCascading } from './services/cascadeService';
@@ -345,16 +346,20 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
         addToast(OS_DELETED_MESSAGE, 'error');
         return;
       }
-      const field = { mileage: data.mileage, photos: data.photos };
-      const { os: next, conflicts, error } = applyFieldSave(current, field);
+      const field = { opened: editingOS, mileage: data.mileage, photos: data.photos, texts: data };
+      const { os: next, conflicts, trimmedPhotoIds, error } = applyFieldSave(current, field);
       if (error) {
         addToast(error, 'error');
         return;
       }
       setWorkOrders(prev => prev.map(o => o.id === osId ? applyFieldSave(o, field).os : o));
-      if (!readOnly) void trashRemovedPhotos(dbPath, osId, editingOS.photos, next.photos);
+      if (!readOnly) {
+        void trashRemovedPhotos(dbPath, osId, editingOS.photos, next.photos);
+        if (trimmedPhotoIds.length) void trashPhotoIds(dbPath, osId, trimmedPhotoIds);
+      }
       addToast('OS atualizada!', 'success');
       if (conflicts.length) addToast(conflictsMessage(conflicts), 'info');
+      if (trimmedPhotoIds.length) addToast(PHOTOS_TRIMMED_MESSAGE, 'info');
       setIsModalOpen(false);
       return;
     }
@@ -423,7 +428,7 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
       // Fotos: a lista do rascunho do modal é a verdade (sem fotos, o campo some). Sem `data.photos` mantém as da OS.
       const { photos: keptPhotos, ...baseSemFotos } = updatedBase;
       const newPhotos = resolveSavedPhotos(keptPhotos, data.photos);
-      const base: WorkOrder = { ...baseSemFotos, ...(newPhotos ? { photos: newPhotos } : {}), technician: technicianName || undefined, clientId, vehicleId, technicianId, expectedDate: data.expectedDate };
+      const base: WorkOrder = { ...baseSemFotos, ...(newPhotos ? { photos: newPhotos } : {}), technician: technicianName || undefined, clientId, vehicleId, technicianId, expectedDate: data.expectedDate, ...complaintFromPayload(data) };
       // Adiantamentos, lançamentos e auditoria numa só conta pura; com erro nada é gravado (nem vínculos de cliente/catálogo).
       // Mescla sobre a OS ATUAL do banco: só vale o que o usuário editou (outro PC pode ter mudado status, pagamento, checklist...).
       const current = workOrders.find(o => o.id === editingOS.id);
@@ -510,6 +515,7 @@ export function AppContent({ topbar, phone: phoneShell }: { topbar?: ReactNode; 
         total: osParts.reduce((a, b) => a + b.price, 0) + osServices.reduce((a, b) => a + b.price, 0),
         createdAt: data.createdAt ? toISOFromDateInput(data.createdAt) : new Date().toISOString(),
         publicNotes: data.publicNotes || '',
+        ...complaintFromPayload(data),
         technician: technicianName || undefined,
         ...(newOSPhotos ? { photos: newOSPhotos } : {}),
       };

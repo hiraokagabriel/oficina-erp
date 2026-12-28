@@ -100,7 +100,8 @@ describe('2 aparelhos (mergeOSRecord)', () => {
   it('laudo apagado aqui não apaga o subcampo que outro aparelho escreveu', () => {
     const base = os();
     const r = merge(base, { diagnosis: null }, { diagnosis: { ...base.diagnosis, needs: 'Peça X' } });
-    expect(r.value.diagnosis).toEqual({ needs: 'Peça X' });
+    // Sobrou texto de outro aparelho: o carimbo atual fica.
+    expect(r.value.diagnosis).toEqual({ needs: 'Peça X', by: base.diagnosis?.by, at: base.diagnosis?.at });
   });
 
   it('retorno: causa e observação da mesma OS de origem fundem', () => {
@@ -206,16 +207,16 @@ describe('visão de campo (applyFieldSave)', () => {
   const opened = { complaint: current.complaint, diagnosis: current.diagnosis };
   it('não mexeu: mantém o que outro aparelho gravou depois de a janela abrir', () => {
     const later = os({ complaint: 'nova', diagnosis: { cause: 'nova' } });
-    expect(pick(applyFieldSave(later, { mileage: 1, edits: { opened, edited: opened } }).os)).toEqual(pick(later));
-    expect(pick(applyFieldSave(later, { mileage: 1 }).os)).toEqual(pick(later));
+    expect(pick(applyFieldSave(later, { opened: { ...opened, mileage: later.mileage }, mileage: later.mileage, texts: opened }).os)).toEqual(pick(later));
+    expect(pick(applyFieldSave(later, { opened: later, mileage: 1 }).os)).toEqual(pick(later));
   });
   it('avisa o que outro aparelho também mudou', () => {
-    const r = applyFieldSave(os({ complaint: 'deles' }), { mileage: 1, edits: { opened, edited: { ...opened, complaint: 'minha' } } });
+    const r = applyFieldSave(os({ complaint: 'deles' }), { mileage: 1, opened: { ...opened, mileage: 1 }, texts: { ...opened, complaint: 'minha' } });
     expect(r.os.complaint).toBe('minha');
     expect(r.conflicts).toEqual(['queixa']);
   });
   it('limite de tamanho: aceita no limite, recusa acima sem cortar', () => {
-    const save = (edited: Partial<WorkOrder>) => applyFieldSave(current, { mileage: 1, edits: { opened, edited: { ...opened, ...edited } } });
+    const save = (edited: Partial<WorkOrder>) => applyFieldSave(current, { mileage: 1, opened: { ...opened, mileage: 1 }, texts: { ...opened, ...edited } });
     expect(save({ complaint: 'ç'.repeat(COMPLAINT_MAX_CHARS) }).error).toBeUndefined();
     const over = save({ complaint: 'ç'.repeat(COMPLAINT_MAX_CHARS + 1) });
     expect(over.error).toContain('queixa');
@@ -223,7 +224,7 @@ describe('visão de campo (applyFieldSave)', () => {
     // {"cause": "..."} como o Postgres mede: 13 bytes além do texto
     expect(jsonbBytes({ cause: '' })).toBe(13);
     expect(jsonbBytes({ a: '', b: null })).toBe('{"a": "", "b": null}'.length);
-    const only = (cause: string) => applyFieldSave(baseOS(), { mileage: 1, edits: { opened: {}, edited: { diagnosis: { cause } } } });
+    const only = (cause: string) => applyFieldSave(baseOS(), { mileage: 1, opened: { mileage: 1 }, texts: { diagnosis: { cause } } });
     expect(only('x'.repeat(DIAGNOSIS_MAX_BYTES - 13)).error).toBeUndefined();
     expect(only('x'.repeat(DIAGNOSIS_MAX_BYTES - 12)).error).toContain('laudo');
     const stage = (id: string) => fieldLimitError(baseOS(), baseOS({ stage: { ...NEW.stage, id: id as 'EM_EXECUCAO' } }));
@@ -232,7 +233,7 @@ describe('visão de campo (applyFieldSave)', () => {
     expect(stage('x'.repeat(STAGE_MAX_BYTES - base + 1))).not.toBeNull();
   });
   it('mexeu: grava só queixa e laudo', () => {
-    const out = applyFieldSave(current, { mileage: 1, edits: { opened, edited: { complaint: '', diagnosis: { ...current.diagnosis, needs: 'n' } } } }).os;
+    const out = applyFieldSave(current, { mileage: 1, opened: { ...opened, mileage: 1 }, texts: { complaint: '', diagnosis: { ...current.diagnosis, needs: 'n' } } }).os;
     expect(out.complaint).toBe('');
     expect(out.diagnosis).toMatchObject({ cause: 'Bucha', needs: 'n' });
     expect(out.approvals).toBe(current.approvals);

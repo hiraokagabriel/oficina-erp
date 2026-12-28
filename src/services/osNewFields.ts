@@ -47,15 +47,20 @@ function mergeStage(o: OSStageMark | null, e: OSStageMark | null | undefined, c:
 function mergeFields(o: Rec, e: Rec, c: Rec, meta: readonly string[]): { val: Rec | null; conflict: boolean } {
   const out: Rec = {};
   let conflict = false;
-  for (const k of new Set([...Object.keys(c), ...Object.keys(o), ...Object.keys(e)])) {
+  const keys = [...new Set([...Object.keys(c), ...Object.keys(o), ...Object.keys(e)])];
+  // Algum texto veio desta edição: o carimbo é o dela, mesmo igual ao da abertura (outro aparelho pode ter assinado depois).
+  const textFromEdit = keys.some(k => !meta.includes(k) && text(o[k]) !== text(e[k]));
+  for (const k of keys) {
     let val = c[k];
-    if (text(o[k]) !== text(e[k])) {
+    if (meta.includes(k) && textFromEdit) {
+      if (text(e[k]) !== '') val = e[k]; // carimbo vazio (a edição limpou o texto dela): fica o atual, se sobrar texto
+    } else if (text(o[k]) !== text(e[k])) {
       val = e[k];
       if (!meta.includes(k) && text(c[k]) !== text(o[k]) && text(c[k]) !== text(e[k])) conflict = true;
     }
     if (val !== undefined) out[k] = val;
   }
-  return { val: Object.values(out).some(v => text(v) !== '') ? out : null, conflict };
+  return { val: keys.some(k => !meta.includes(k) && text(out[k]) !== '') ? out : null, conflict };
 }
 
 const rec = (v: unknown): Rec => (isRec(v) ? v : {});

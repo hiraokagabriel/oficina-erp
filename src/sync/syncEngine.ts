@@ -142,6 +142,8 @@ export interface SyncStatus {
 /** O que o provider entrega no campo `cloud` do contexto. */
 export interface CloudInfo extends SyncStatus {
   role: Role;
+  /** Nome de exibição da pessoa (assina o laudo). */
+  userName?: string;
   /** "Tentar enviar agora" do selo: busca tudo e envia a fila. Só existe no provider da nuvem. */
   syncNow?: () => Promise<void>;
   /** Operação de dinheiro pela função `money` (PR 6). Só existe no provider da nuvem. Nunca lança. */

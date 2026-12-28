@@ -134,3 +134,36 @@ describe('buildPrintOSHtml: letras do logo', () => {
     expect(logos(html).every(t => t === 'B')).toBe(true);
   });
 });
+
+describe('buildPrintOSHtml: queixa e laudo', () => {
+  const on: WorkshopSettings = { ...settings, osFlow: true };
+  const withTexts = (): WorkOrder => ({
+    ...baseOS(),
+    complaint: 'Barulho <na> frente',
+    diagnosis: { cause: 'Bucha & pivô', tests: '', needs: '2 horas', by: 'Zé', at: '2026-03-10T12:00:00.000Z' },
+  });
+
+  it('via do cliente: queixa sim, laudo não', () => {
+    const html = buildPrintOSHtml(withTexts(), on, 'CLIENT').printContent;
+    expect(html).toContain('Barulho &lt;na&gt; frente');
+    expect(html).not.toContain('LAUDO');
+    expect(buildPrintOSHtml(withTexts(), on).printContent).not.toContain('LAUDO');
+    expect(html).toMatchSnapshot();
+  });
+
+  it('via da oficina: queixa e laudo, sem campo vazio', () => {
+    const html = buildPrintOSHtml(withTexts(), on, 'SHOP').printContent;
+    expect(html).toContain('QUEIXA DO CLIENTE');
+    expect(html).toContain('Bucha &amp; pivô');
+    expect(html).toContain('Preenchido por Zé em 10/03/2026');
+    expect(html).not.toContain('Testes e códigos');
+    expect(html).toMatchSnapshot();
+  });
+
+  it('com "Etapas e laudo" desligado o documento é igual ao sem os campos', () => {
+    for (const variant of ['CLIENT', 'SHOP'] as const) {
+      expect(buildPrintOSHtml(withTexts(), settings, variant).printContent)
+        .toBe(buildPrintOSHtml(baseOS(), settings, variant).printContent);
+    }
+  });
+});

@@ -357,7 +357,7 @@ export const CloudDatabaseProvider: React.FC<CloudDatabaseProviderProps> = ({
   );
 
   const value = useMemo<DatabaseContextData>(() => {
-    const cloud: CloudInfo = { role, ...status, syncNow, money: moneyClient.run, stageHistory, moneyBusy, moneyBusyKeys, loadStage, firstPullFailed, retryFirstPull };
+    const cloud: CloudInfo = { role, userName, ...status, syncNow, money: moneyClient.run, stageHistory, moneyBusy, moneyBusyKeys, loadStage, firstPullFailed, retryFirstPull };
     return {
       ledger, setLedger, workOrders, setWorkOrders, clients, setClients, catalogParts, setCatalogParts,
       catalogServices, setCatalogServices, catalogTechnicians, setCatalogTechnicians, appointments, setAppointments,

@@ -1,6 +1,7 @@
 import type { ChecklistSchema, InspectionCategory, InspectionItem, WorkOrder } from '../types';
-import { conflictsMessage, mergeOSEdit, OS_DELETED_MESSAGE, stable } from '../services/osEditMerge';
+import { conflictsMessage, DIAGNOSIS_TOO_BIG, mergeOSEdit, OS_DELETED_MESSAGE, stable } from '../services/osEditMerge';
 import { statusNeedsMoney } from './diff';
+import { DIAGNOSIS_MAX_BYTES, jsonbBytes } from '../services/osLimits';
 import { mergeById, pick3 } from '../utils/merge3';
 import type { CollectionKey } from './types';
 
@@ -84,6 +85,10 @@ export function mergeOSRecord(base: WorkOrder | null, value: WorkOrder, server: 
   const ck = mergeChecklist(opened.checklist, value.checklist, server.checklist);
   if (ck.val === undefined) delete merged.checklist; else merged.checklist = ck.val;
   if (ck.conflict) conflicts.push('vistoria');
+  // Cada lado cabia, a soma não: o servidor recusa do Mecânico (o texto fica na cópia de recuperação), então avisa o motivo.
+  if (merged.diagnosis && stable(merged.diagnosis) !== stable(value.diagnosis) && jsonbBytes(merged.diagnosis) > DIAGNOSIS_MAX_BYTES) {
+    conflicts.push(DIAGNOSIS_TOO_BIG);
+  }
 
   return { value: merged, conflicts };
 }

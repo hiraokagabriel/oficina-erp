@@ -1,5 +1,6 @@
 import type { Client, OSPhoto, WorkOrder } from '../types';
 import { normalizeName, normalizePlate, splitVehicle } from '../utils/links';
+import { stable } from '../utils/merge3';
 
 // Regras PURAS das fotos da OS (schema v5). Sem I/O: arquivos JPEG ficam em `<pasta do banco>\fotos\<osId>\<photoId>.jpg`
 // (miniatura `<photoId>.t.jpg`); no JSON só os metadados (`WorkOrder.photos`).
@@ -206,4 +207,32 @@ export const nameOnlyMatches = (
   return workOrders
     .filter(os => !os.clientId && !!os.photos?.length && normalizeName(os.clientName) === nome)
     .sort((a, b) => a.osNumber - b.osNumber);
+};
+
+/**
+ * 3 vias das fotos (2 aparelhos): aplica sobre a lista ATUAL só o que a janela removeu, mudou ou acrescentou.
+ * `touched` false = a janela não mexeu (vale a atual). O que passar do limite por OS sai em `trimmedPhotoIds`.
+ */
+export const mergePhotos = (
+  opened: readonly OSPhoto[],
+  edited: readonly OSPhoto[],
+  current: readonly OSPhoto[],
+): { touched: boolean; photos: OSPhoto[]; trimmedPhotoIds: string[] } => {
+  const same = (a: OSPhoto, b: OSPhoto): boolean => stable(a) === stable(b);
+  const opById = new Map(opened.map(p => [p.id, p]));
+  const edById = new Map(edited.map(p => [p.id, p]));
+  const touched = opened.length !== edited.length || edited.some(p => { const o = opById.get(p.id); return !o || !same(o, p); });
+  if (!touched) return { touched, photos: [...current], trimmedPhotoIds: [] };
+  const out: OSPhoto[] = [];
+  const seen = new Set<string>();
+  for (const p of current) {
+    seen.add(p.id);
+    if (opById.has(p.id) && !edById.has(p.id)) continue; // o usuário removeu
+    const mine = edById.get(p.id);
+    const was = opById.get(p.id);
+    out.push(mine && was && !same(was, mine) ? mine : p);
+  }
+  for (const p of edited) if (!seen.has(p.id) && !opById.has(p.id)) out.push(p); // acrescentada pelo usuário
+  const trimmedPhotoIds = out.splice(MAX_PHOTOS_PER_OS).map(p => p.id); // soma das fotos dos dois PCs passou do limite
+  return { touched, photos: out, trimmedPhotoIds };
 };

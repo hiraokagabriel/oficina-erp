@@ -334,6 +334,9 @@ export interface OSModalPayload {
   parts: OrderItem[];
   services: OrderItem[];
   publicNotes: string;
+  /** Queixa e laudo: só vêm os que mudaram, com "Etapas e laudo" ligado. */
+  complaint?: string | null;
+  diagnosis?: OSDiagnosis | null;
   technician?: string;
   /** @deprecated Schema v4: use `advances`. Mantido só até o OSModal/App serem ligados. */
   advanceAmount?: number;

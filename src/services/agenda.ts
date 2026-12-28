@@ -140,6 +140,13 @@ export const appendNote = (existing: string | undefined, extra: string | undefin
   return base ? `${base}\n${add}` : add;
 };
 
+/**
+ * Para onde vai o motivo do agendamento no "Criar OS": com "Etapas e laudo" ligado preenche a queixa do cliente;
+ * desligado segue para a Obs. Interna (`appendNote`).
+ */
+export const appointmentReasonTarget = (reason: string, osFlow: boolean): { complaint: string; note: string } =>
+  osFlow ? { complaint: reason.trim(), note: '' } : { complaint: '', note: reason.trim() };
+
 /** 'dd/mm a dd/mm/aaaa' (segunda a domingo). */
 export const weekRangeLabel =(weekStart: string | Date): string => {
   const start = typeof weekStart === 'string' ? parseDateFlexible(weekStart) : new Date(weekStart.getTime());

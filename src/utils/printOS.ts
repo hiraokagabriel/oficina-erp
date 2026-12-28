@@ -2,6 +2,7 @@ import { WorkOrder, WorkshopSettings, STATUS_LABELS, PartCategory, PART_CATEGORY
 import { formatExpectedDate } from '../services/schedule';
 import { WARRANTY_LEGAL_TEXT, WARRANTY_TERM_TEXT } from './warranty';
 import { escapeHtml } from './html';
+import { DIAGNOSIS_FIELDS, DIAGNOSIS_LABELS } from '../services/osComplaint';
 import { normalizeLogoText } from './logo';
 import { sanitizeFilePart } from './fileName';
 
@@ -83,6 +84,23 @@ export function buildPrintOSHtml(data: WorkOrder, settings: WorkshopSettings, va
   const advanceAmount = typeof data.advanceAmount === 'number' ? data.advanceAmount : 0;
   const hasAdvance = advanceAmount > 0;
   const remainingAmount = hasAdvance ? Math.max(data.total - advanceAmount, 0) : data.total;
+
+  // Queixa nas duas vias; laudo só na via da oficina. Vazios (ou "Etapas e laudo" desligado) não mudam o documento.
+  const textSection = (title: string, body: string): string =>
+    `<div class="table-section" style="margin:0 0 15px;overflow-wrap:anywhere"><h3 class="section-title">${title}</h3>${body}</div>`;
+  const complaint = settings.osFlow === true ? (data.complaint ?? '').trim() : '';
+  const complaintHtml = complaint
+    ? textSection('QUEIXA DO CLIENTE', `<div class="summary-notes-body">${escapeHtml(complaint)}</div>`)
+    : '';
+  const diagnosis = settings.osFlow === true && variant === 'SHOP' ? data.diagnosis : null;
+  const diagnosisRows = DIAGNOSIS_FIELDS
+    .filter(k => (diagnosis?.[k] ?? '').trim())
+    .map(k => `<div class="summary-notes-body"><strong>${DIAGNOSIS_LABELS[k]}:</strong> ${escapeHtml((diagnosis?.[k] ?? '').trim())}</div>`)
+    .join('');
+  const madeBy = diagnosisRows && diagnosis?.by
+    ? `<div class="summary-notes-body" style="color:#666">Preenchido por ${escapeHtml(diagnosis.by)}${diagnosis.at ? ` em ${formatDate(diagnosis.at)}` : ''}</div>`
+    : '';
+  const diagnosisHtml = diagnosisRows ? textSection('LAUDO', diagnosisRows + madeBy) : '';
 
   // ─────────────────────────────────────────────────────────────────
   // Renderização de peças agrupadas por categoria.
@@ -650,7 +668,7 @@ export function buildPrintOSHtml(data: WorkOrder, settings: WorkshopSettings, va
               <span class="meta-value status-print">${STATUS_LABELS[data.status]}</span>
             </div>
           </div>
-          <hr class="divider" />
+          <hr class="divider" />${complaintHtml}
 
           <div class="table-section">
             <h3 class="section-title">PEÇAS E MATERIAIS</h3>
@@ -688,7 +706,8 @@ export function buildPrintOSHtml(data: WorkOrder, settings: WorkshopSettings, va
             </div>
           </div>
 
-          <div class="invoice-footer">
+          ${diagnosisHtml ? `<div style="margin-top:30px">${diagnosisHtml}</div>
+          ` : ''}<div class="invoice-footer">
             <div class="signature-area">
               ${signatureBlock}
             </div>

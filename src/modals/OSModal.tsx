@@ -5,7 +5,9 @@ import { ensureUniqueItemIds } from '../utils/itemIds';
 import { buildClientDebts, clientDebtLine, lastVisitLine } from '../services/osClientContext';
 import { normalizeName, resolveCatalogItemId, resolveClientId, resolveTechnicianId, splitVehicle } from '../utils/links';
 import type { OSDraftFromAppointment } from '../services/schedule';
-import { appendNote } from '../services/agenda';
+import { appendNote, appointmentReasonTarget } from '../services/agenda';
+import { complaintChanges, complaintDraft, complaintLimitErrors } from '../services/osComplaint';
+import { OSComplaintFields } from '../components/OSComplaintFields';
 import { toISOFromDateInput, parseDateFlexible, formatDateOnly } from '../utils/dates';
 import { MarginIndicator } from '../components/MarginIndicator';
 import { PartCategorySelect } from '../components/PartCategorySelect';
@@ -105,8 +107,8 @@ export const OSModal: React.FC<OSModalProps> = ({
   const partInputRef = useRef<HTMLInputElement>(null);
   const serviceInputRef = useRef<HTMLInputElement>(null);
   const clientInputRef = useRef<HTMLInputElement>(null);
-  // Motivo do agendamento a levar para a Obs. Interna (vazio = sem rascunho) e o último texto que o app mesmo preencheu.
-  const pendingDraftNote = useRef("");
+  // Há rascunho da Agenda (não nulo): motivo a levar para a Obs. Interna ('' = nenhum). E o último texto que o app preencheu.
+  const pendingDraftNote = useRef<string | null>(null);
   const autoDraftNotes = useRef("");
 
   // --- ESTADOS DE DADOS ---
@@ -129,8 +131,16 @@ export const OSModal: React.FC<OSModalProps> = ({
   const advancesLocked = !!editingOS && isAdvanceSyncLocked(editingOS);
 
   // Fotos (schema v5): o arquivo vai para o disco ao escolher; os metadados ficam neste rascunho até Salvar.
-  const { dbPath, readOnly, cloud, settings } = useDatabase();
-  const stageOS = settings?.osFlow === true && editingOS ? workOrders.find(o => o.id === editingOS.id) ?? editingOS : null;
+  const { dbPath, readOnly, cloud, settings, getMachineName } = useDatabase();
+  // Queixa e laudo (só com "Etapas e laudo" ligado; desligado a janela não mostra nem grava nada).
+  // Vale o que estava ligado ao abrir: a configuração chegando de outro PC não muda a janela no meio da digitação.
+  const liveOsFlow = settings?.osFlow === true;
+  const flowAtOpen = useRef(liveOsFlow);
+  if (!isOpen) flowAtOpen.current = liveOsFlow;
+  const osFlow = flowAtOpen.current;
+  const [texts, setTexts] = useState(() => complaintDraft());
+  const author = () => cloud?.userName || getMachineName();
+  const stageOS = osFlow && editingOS ? workOrders.find(o => o.id === editingOS.id) ?? editingOS : null;
   // Nuvem sem internet: OS finalizada/lançada trava itens e preços (mexe no caixa). O resto da OS continua editável.
   const itemsLocked = itemsLockedOffline(cloud?.online !== false, editingOS);
   const [photos, setPhotos] = useState<OSPhoto[]>([]);
@@ -297,6 +307,7 @@ export const OSModal: React.FC<OSModalProps> = ({
       setTechnician(editingOS.technician || "");
       setNotes(client?.notes || "");
       setPublicNotes(editingOS.publicNotes || "");
+      setTexts(complaintDraft(editingOS));
 
       // 🆕 Pré-preencher adiantamento (se existir na OS) em reais
       setAdvanceRows(buildAdvanceRows(editingOS, getLocalDateString()));
@@ -326,6 +337,7 @@ export const OSModal: React.FC<OSModalProps> = ({
       setTechnician("");
       setNotes("");
       setPublicNotes("");
+      setTexts(complaintDraft());
       setVehicle("");
       setPlate("");
       setMileage("");
@@ -345,11 +357,14 @@ export const OSModal: React.FC<OSModalProps> = ({
       setPlate(dv.plate);
       // O motivo do agendamento vai para a Obs. Interna (nunca para as Observações da OS, que saem impressas),
       // acrescentado na linha de baixo das notas que o cliente já tem: aplicado no efeito de auto-preenchimento.
-      pendingDraftNote.current = draft.notes.trim();
+      // Com "Etapas e laudo" ligado o motivo preenche a Queixa do cliente.
+      const reason = appointmentReasonTarget(draft.notes, osFlow);
+      if (reason.complaint) setTexts({ ...complaintDraft(), complaint: reason.complaint });
+      pendingDraftNote.current = reason.note;
       autoDraftNotes.current = "";
     } else {
       // sem rascunho (ou edição): nunca herda motivo de uma abertura anterior
-      pendingDraftNote.current = "";
+      pendingDraftNote.current = null;
       autoDraftNotes.current = "";
     }
     setTimeout(() => clientInputRef.current?.focus(), 100);
@@ -361,7 +376,7 @@ export const OSModal: React.FC<OSModalProps> = ({
   // Isso também evita gravar as notas de um homônimo no cadastro do outro.
   useEffect(() => {
     const motivo = pendingDraftNote.current;
-    if (!motivo || !clientName) return;
+    if (motivo === null || !clientName) return; // sem motivo (''), as notas do cliente entram do mesmo jeito
     let alvo: string | null = null;
     if (selectedClient) alvo = appendNote(selectedClient.notes, motivo);
     else if (!needsClientChoice) alvo = motivo;
@@ -496,6 +511,15 @@ export const OSModal: React.FC<OSModalProps> = ({
     }
     setErrors({});
     if (blockedByMoney()) return;
+    const now = new Date().toISOString();
+    if (osFlow) {
+      // Texto grande demais: o aviso já está embaixo do campo; leva até ele sem fechar nem cortar.
+      const tooBig = complaintLimitErrors(editingOS, texts, author(), now);
+      if (tooBig.complaint || tooBig.diagnosis) {
+        document.getElementById(tooBig.complaint ? 'os-complaint' : 'os-diag-cause')?.focus();
+        return;
+      }
+    }
     const numOS = parseInt(osNumber, 10);
     const fullVehicle = plate ? `${vehicle} - ${plate.toUpperCase()}` : vehicle;
 
@@ -525,6 +549,7 @@ export const OSModal: React.FC<OSModalProps> = ({
       parts: parts.filter(p => p.description.trim() !== "").map(normalizeItemCost),
       services: services.filter(s => s.description.trim() !== "").map(normalizeItemCost),
       publicNotes,
+      ...(osFlow ? complaintChanges(editingOS, texts, author(), now) : {}),
       technician: technician.trim() || undefined,
       advances: advancesLocked || fieldView ? undefined : advanceRowsToPayload(advanceRows),
       id: osId,
@@ -578,6 +603,11 @@ export const OSModal: React.FC<OSModalProps> = ({
 
   if (!isOpen) return null;
 
+  const complaintFields = osFlow && (
+    <OSComplaintFields draft={texts} onChange={setTexts} saved={editingOS?.diagnosis}
+      errors={complaintLimitErrors(editingOS, texts, author(), new Date().toISOString())} />
+  );
+
   const costToggle = (
     <label className="osm-switch" title="Mostrar custos">
       <input type="checkbox" role="switch" data-no-dirty className="osm-switch-input" checked={showCostColumn} onChange={e => { setShowCostColumn(e.target.checked); saveShowCostColumn(e.target.checked); }} />
@@ -610,7 +640,8 @@ export const OSModal: React.FC<OSModalProps> = ({
     const stepAllowed = step && access.can('os.status') && step.to !== 'FINALIZADO' ? step : null;
     const items = [...parts.map(p => ({ item: p, cat: PART_CATEGORY_META[p.category ?? 'OUTROS'].label })), ...services.map(sv => ({ item: sv, cat: '' }))];
     const phoneDigits = contact.replace(/\D/g, '');
-    const fieldDirty = mileage !== editingOS.mileage.toString() || photosChanged(editingOS.photos, photos);
+    const fieldDirty = mileage !== editingOS.mileage.toString() || photosChanged(editingOS.photos, photos)
+      || (osFlow && Object.keys(complaintChanges(editingOS, texts, '', '')).length > 0);
     const obsLines = [publicNotes.trim(), notes.trim()].filter(Boolean);
     return (
       <>
@@ -668,6 +699,8 @@ export const OSModal: React.FC<OSModalProps> = ({
                 <input id="os-km" className="form-input" type="number" inputMode="numeric" value={mileage} onChange={e => setMileage(e.target.value)} />
               </div>
             </section>
+
+            {complaintFields}
 
             <section className="osm-section osm-sec--serv" aria-labelledby="osm-h-itens">
               <h3 id="osm-h-itens" className="osm-h"><Icon name="oficina" size={18} /> Serviço <span className="osm-h-count">{itemsCount(items.length)}</span></h3>
@@ -843,6 +876,8 @@ export const OSModal: React.FC<OSModalProps> = ({
             </div>
           </div>
         </section>
+
+        {complaintFields}
 
         {/* 2. SERVIÇO */}
         <section className="osm-section" aria-labelledby="osm-h-itens">
